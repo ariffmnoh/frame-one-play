@@ -32,7 +32,7 @@ export const groundY=(x,z)=>{const j=onJetty(x,z);return j?Math.max(height(x,z),
 const gY0=(x,z)=>onBridge(x,z)?Math.max(height(x,z),deckY(z)):height(x,z);
 
 // ---- cahaya & kabus dikongsi semua bahan
-export const U={uT:{value:0},uSun:{value:new T.Vector3()},uSunC:{value:new T.Color()},uFogC:{value:new T.Color()},uFog:{value:new T.Vector4()},uMask:{value:0},uWet:{value:0},uClip:{value:0}};
+export const U={uT:{value:0},uSun:{value:new T.Vector3()},uSunC:{value:new T.Color()},uFogC:{value:new T.Color()},uFog:{value:new T.Vector4()},uMask:{value:0},uWet:{value:0},uClip:{value:0},uKt:{value:.4}};
 export const MIST=`uniform float uT,uMask,uWet,uClip;uniform vec3 uSun,uSunC,uFogC;uniform vec4 uFog;
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1)),f.x),f.y),f.z);}
@@ -218,11 +218,11 @@ export function buildSky(scene){const m=new T.ShaderMaterial({side:T.BackSide,de
 // ---- sungai: pantulan cermin + riak + Fresnel
 export function buildWater(scene,tex,refl){const g=new T.PlaneGeometry(225,40,140,8);g.rotateX(-Math.PI/2);g.translate(37.5,0,0);const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,P.getZ(i)+riverZ(P.getX(i)));
   const m=new T.ShaderMaterial({uniforms:{...U,tR:{value:refl.texture},tN:{value:tex.air_n},uPV:{value:new T.Matrix4()}},vertexShader:'uniform mat4 uPV;varying vec4 q;varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;q=uPV*vec4(w,1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:MIST+`uniform sampler2D tR,tN;varying vec4 q;varying vec3 w;void main(){vec2 p=w.xz;float dc=distance(w,cameraPosition);
+  fragmentShader:MIST+`uniform float uKt;uniform sampler2D tR,tN;varying vec4 q;varying vec3 w;void main(){vec2 p=w.xz;float dc=distance(w,cameraPosition);
    vec3 a=texture2D(tN,p*vec2(.11,.16)+vec2(uT*.030,0.)).xyz*2.-1.,b=texture2D(tN,p*vec2(.33,.41)+vec2(uT*.055,uT*.012)).xyz*2.-1.,c=texture2D(tN,p*.035-vec2(uT*.008,0.)).xyz*2.-1.;
    vec3 n=normalize(vec3((a.xy*.5+b.xy*.45+c.xy*.5)*.13*(.35+.8*smoothstep(-.3,.6,c.x+c.y)),1.)).xzy;vec3 v=normalize(cameraPosition-w);
    vec2 u=q.xy/q.w*.5+.5;vec3 r=texture2D(tR,clamp(u+n.xz*vec2(.55,.9)/(1.+dc*.012),.002,.998)).rgb;float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);f=clamp(f*1.25+.04,0.,1.);
-   vec3 deep=vec3(.030,.036,.018)*(.6+uSunC*.12);vec3 h=normalize(v+uSun);vec3 col=mix(deep,r,f)+uSunC*pow(max(dot(n,h),0.),420.)*1.6*f;
+   float kb=clamp(uKt*(.75+.5*n3(vec3(p*.21+vec2(uT*.05,0.),uT*.02))),0.,1.);vec3 deep=mix(vec3(.013,.036,.026),vec3(.118,.082,.036),kb)*(.6+uSunC*.12);f*=1.-.22*uKt;vec3 h=normalize(v+uSun);vec3 col=mix(deep,r,f)+uSunC*pow(max(dot(n,h),0.),420.)*1.6*f;
    float rp=exp(-pow((w.x-57.)/9.,2.)),fo=n3(vec3(p.x*1.1+uT*1.9,p.y*2.6,uT*.5))*.6+n3(vec3(p.x*3.6+uT*3.4,p.y*6.,uT))*.4;col=mix(col,vec3(.62,.68,.68)*(.5+uSunC*.18),rp*smoothstep(.56,.74,fo+.10*rp)*.85);
    col=mist(col,w,cameraPosition);if(uMask>.5)col=vec3(0.);gl_FragColor=vec4(col,1.);}`});
   const o=new T.Mesh(g,m);scene.add(o);return o}

@@ -34,3 +34,12 @@ export function sampahMesh(k,mat){const G=new T.Group(),r=rng(k.length*17+k.char
   {const R=.222,q=.046,bm=kanvas(512,64,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);x.fillStyle='#1c1c1c';for(let i=0;i<32;i++){x.save();x.translate(i*16,0);x.beginPath();x.moveTo(3,h*.18);x.lineTo(10,h*.5);x.lineTo(3,h*.82);x.lineTo(7,h*.82);x.lineTo(14,h*.5);x.lineTo(7,h*.18);x.fill();x.restore()}});bm.colorSpace=T.NoColorSpace;const g=new T.TorusGeometry(R,q,22,72);gerak(g,v=>{const l=Math.hypot(v.x,v.y),o=l-R;if(o<-.018){const s=(R-.018-(o+.018)*.25)/l;v.x*=s;v.y*=s}});add(g,{map:kanvas(512,64,(x,w,h)=>{x.fillStyle='#3a3936';x.fillRect(0,0,w,h);kotor(x,w,h,70,r)}),roughness:.9,bumpMap:bm,bumpScale:3},'tayar');add(merge(Array.from({length:14},()=>{const a=r()*TAU,u=new T.PlaneGeometry(.012,.07,1,4);gerak(u,v=>{v.z=v.y*v.y*2});u.rotateZ(r()*1.2);u.translate(Math.cos(a)*(R+q*.7),Math.sin(a)*(R+q*.7)-.02,(r()-.5)*.07);return u})),{color:0x3d5a24,roughness:.8,side:T.DoubleSide},'lumut');G.children.forEach(m=>m.position.y=R+q);G.rotation.y=.20;G.scale.setScalar(.82);const W=new T.Group();W.add(G);return W}
 }
 export const pilihSampah=R=>{let s=0;for(const k in SAMPAH)s+=SAMPAH[k].w;let q=R()*s;for(const k in SAMPAH){q-=SAMPAH[k].w;if(q<=0)return k}return'botol'};
+
+// naik berapa mata kualiti air bila satu keping dikutip (skala permainan sendiri, bukan ukuran JAS)
+export const BERSIH={botol:1.3,tin:1.1,beg:1.6,selipar:1.2,foam:1.4,tali:1.5,tayar:4};
+// barang yang boleh dibuat sendiri daripada sampah yang dikutip
+export const RESIPI=[
+ {id:'sudu',n:$L('Sudu tin'),g:'usudu',p:{tin:2},ulang:1,d:$L('Umpan tiruan daripada tin minuman. Berkilat bila digulung, macam gewang.')},
+ {id:'bubu',n:$L('Bubu botol'),g:'xbubu',p:{botol:2,tali:1},d:$L('Botol dipotong dan dibalikkan mulutnya. Ikan kecil masuk, susah keluar. Ada anak ikan setiap kali kau masuk hutan.')},
+ {id:'pelampung',n:$L('Pelampung selipar'),g:'xpelampung',p:{selipar:2},d:$L('Tebal dan mudah nampak. Kau ada masa lebih sikit untuk sentap.')},
+ {id:'kotak',n:$L('Kotak ikan'),g:'xkotak',p:{foam:3,beg:3},d:$L('Tong muat 8 ekor, bukan 5.')}];

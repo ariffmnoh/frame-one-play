@@ -24,7 +24,17 @@ export const IKAN={
  ketutu:{n:$L('Ketutu'),l:'Oxyeleotris marmorata',w:[.15,7.2],k:1.8,a:18,mat:25,pw:.85,v:1.7,st:.75,deep:1,reba:.3,rar:.20,sus:.75,gk:{benam:.7},hab:{tepi:.25,jeram:0,lubuk:1,reba:1.5,buah:.1},bait:{gewang:.1,ikan:1.6,cacing:.5,buah:0,belalang:0.3,katak:1.0},z:$L('dasar berhampiran kayu reput dan lubuk'),cara:$L('Orang Kapit panggil haruan bodoh. Dia diam di dasar, jadi pam dia naik.')},
  semah:{n:$L('Semah'),l:'Tor douronensis',w:[.2,9],k:1.6,a:12.5,mat:52,pw:1.28,v:4.4,st:1.15,deep:.4,reba:.3,rar:.24,sus:.8,gk:{reba:.3,benam:.28,lompat:.08},hab:{tepi:.02,jeram:1.7,lubuk:.08,reba:.15,buah:.9},bait:{gewang:.8,ikan:.3,cacing:.7,buah:1.5,belalang:1.4,katak:0},z:$L('air jernih dan laju di Jeram Hulu'),cara:$L('Sepupu empurau. Dia cari batu untuk putuskan tali kau.')},
  empurau:{n:'Empurau',l:'Tor tambroides',w:[.25,21],k:1.55,a:16.5,mat:61,pw:1.35,v:4.6,st:1.3,deep:.55,reba:.22,rar:.17,sus:1,gk:{benam:.42,reba:.24},hab:{tepi:.02,jeram:.7,lubuk:.12,reba:.1,buah:2.6},bait:{gewang:.5,ikan:.1,cacing:.1,buah:2.2,belalang:0.9,katak:0},z:$L('bawah Pokok Engkabang, dan sekali-sekala di jeram'),cara:$L('Raja sungai. Lima kali benam atau lebih. Jangan gopoh.')}};
-export const UMPAN={cacing:[$L('Cacing'),$L('Biar diam')],ikan:[$L('Anak ikan'),$L('Biar diam')],gewang:[$L('Gewang'),$L('Tahan gulung supaya ia berenang')],buah:['Engkabang',$L('Biar terapung')],belalang:[$L('Belalang'),$L('Biar dia berkocak')],katak:[$L('Katak'),$L('Biar dia berenang')]};
+export const UMPAN={cacing:[$L('Cacing'),$L('Biar diam')],ikan:[$L('Anak ikan'),$L('Biar diam')],gewang:[$L('Gewang'),$L('Tahan gulung supaya ia berenang')],buah:['Engkabang',$L('Biar terapung')],belalang:[$L('Belalang'),$L('Biar dia berkocak')],katak:[$L('Katak'),$L('Biar dia berenang')],sudu:[$L('Sudu tin'),$L('Tahan gulung supaya ia berkilat')]};
+// sudu berkilat: sama peranan dengan gewang, lemah sedikit, kecuali untuk sebarau
+for(const k in IKAN)IKAN[k].bait.sudu=k==='sebarau'?1.5:+(IKAN[k].bait.gewang*.88).toFixed(2);
+export const LURE={gewang:1,sudu:1};
+// umpan yang dikira seekor demi seekor. Gewang dan sudu hilang hanya bila tali putus
+export const KIRA=['cacing','belalang','katak','ikan','gewang','sudu'],LUAK=['cacing','belalang','katak','ikan'];
+// ---- kualiti air 0-100, jalur status sama dengan Indeks Kualiti Air JAS: 81-100 bersih, 60-80 sederhana tercemar, 0-59 tercemar
+export const AIR={v:56},jalur=v=>Math.round(v)>=81?2:Math.round(v)>=60?1:0;
+// 2 = hanya air bersih (Tor), 1 = suka air berarus dan beroksigen, 0 = sederhana, -1 = boleh sedut udara, tahan air kotor
+export const TAHAN={semah:2,empurau:2,sebarau:1,jelawat:1,tengadak:1,patin:0,belida:0,baung:0,tapah:0,ketutu:0,puyu:-1,keli:-1,haruan:-1,toman:-1};
+export const fAir=(k,v=AIR.v)=>{const t=TAHAN[k];return t===2?jalur(v)===2?lerp(.8,1.7,clamp((v-81)/19)):0:t===1?lerp(.45,1.15,sm(50,86,v)):t<0?lerp(1.35,.9,sm(45,90,v)):lerp(.7,1.05,sm(50,86,v))};
 // umpan hidup boleh habis: digali atau ditangkap sendiri. Yang lain dibeli sekali
 export const HIDUP=['cacing','belalang','katak'];
 export const suka=u=>Object.keys(IKAN).filter(k=>IKAN[k].bait[u]>=.6).sort((a,b)=>IKAN[b].bait[u]-IKAN[a].bait[u]);
