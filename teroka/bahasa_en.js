@@ -1038,5 +1038,19 @@ export default {
 "Nama kucing": "Cat name",
 "Nama anjing": "Dog name",
 "Belai": "Pet",
-"Main": "Play"
+"Main": "Play",
+"Koko si anjing ikut kau masuk hutan. Dia gali cacing, tangkap belalang dan kejar bola.": "Koko the dog comes to the forest with you. He digs up worms, catches grasshoppers and chases balls.",
+"Oyen si kucing tunggu di rumah.": "Oyen the cat waits at home.",
+"Adik cari umpan, lepas tu gali kolam dengan kau. Muat 24 ekor ikan, sampai 230 cm.": "Your little sibling finds bait and digs a pond with you. It holds 24 fish, up to 230 cm.",
+"Langgan": "Subscribe",
+"Langganan Teroka": "Teroka subscription",
+"Langganan belum dibuka dalam versi ini.": "Subscriptions are not open in this version yet.",
+"Bola hanyut. Kau keluarkan bola lain.": "The ball floated away. You take out another one.",
+"Tempat ni sempit. Cari kawasan lapang untuk main dengan ¤.": "It is too tight here. Find an open spot to play with ¤.",
+"¤ berundur. Ada ular dekat sini.": "¤ is backing away. There is a snake nearby.",
+"¤ dapat ¤. Dalam bekas ada ¤.": "¤ got ¤. You now have ¤.",
+"¤ jumpa cacing. Pergi dekat untuk ambil.": "¤ found worms. Go closer to take them.",
+"¤ pandang ke arah sesuatu.": "¤ is looking at something.",
+"Tekan ¤ untuk belai atau main bola.": "Tap ¤ to pet him or play ball.",
+"Tekan K untuk belai ¤ atau main bola.": "Press K to pet ¤ or play ball."
 };
