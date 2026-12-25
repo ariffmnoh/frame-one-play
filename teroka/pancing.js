@@ -57,6 +57,8 @@ const MERAH={amaran:1,pecut:1,benam:1,akhir:1,lompat:1,geleng:1,guling:1};
 // genggaman joran, dikira sekali bagi setiap jejari. Ibu jari di atas batang, menghala ke hujung joran
 const GG={},gJoran=r=>GG[r]||(GG[r]=pegang(silinder(r),{r,ibu:[-.3,-.15,.05,.05],pusing:0})),gEngkol=()=>GG.k||(GG.k=pegang(p=>kapsulZ(.0095,.0165)({x:p.x,y:p.y,z:p.z-.020}),{r:.0095,serong:.35,tapak:.15,ibu:[-.45,-.75,.05,.05],pusing:-.5}));
 const RX=new T.Matrix4().makeRotationX(-Math.PI/2),RY=new T.Matrix4().makeRotationY(-Math.PI/2),bingkai=(p,q)=>new T.Matrix4().compose(p,q,V(1,1,1));
+// ikan bergigi tajam: perambut dawai menahan gigitan
+const GIGI={toman:1,tapah:1,belida:1,sebarau:1,haruan:1};
 export class Pancing{
   constructor(scene,tex,snd,splash,cb,lo){Object.assign(this,{scene,snd,splash,cb,on:false,az:0,ph:0,st:'sedia',umpan:'cacing',steer:0,iy:.5,hold:false,T:0,L:0,t:0,fish:null,slip:0,el:36*D,ry:0,cr:0,kb:1,E:0,err:0,sel:1,ev:null,kaw:[],stok:.8,j:0,kt:0});this.R=Math.random;
     this.tip=V();this.hand=V();this.bait=V();this.p=V();this.v=V();this.shape={X:new Float64Array(NS+1),Y:new Float64Array(NS+1)};this.models={};
@@ -133,8 +135,8 @@ export class Pancing{
     if(e.t==='lompat'){const y=this.p.y;if(!e.ud&&y>.02){e.ud=1;e.ok=this.hold?0:1;if(e.ok){this.E-=.10/f_;this.cb('evok',e)}else{this.rosak(.12,'gopoh');this.cb('evx',e)}}if(e.hb||!e.ud&&e.at>=e.T||e.at>4){this.ev=null;this.fish.snag=0;this.goal('rehat')}return}
     if(e.t==='angkat')return;if(e.t==='reba'){if(s*e.dir>.38)e.acc+=dt;if(e.acc>=e.need){e.ok=1;this.E-=.09/f_;this.cb('evok',e);this.habisEv(e);return}}
     if(e.t==='guling'){if(s*e.dir>.32)e.acc+=dt;if(e.at>(e.i+1)*.9){if(e.acc>.22)e.ok++;e.i++;e.acc=0;e.dir=-e.dir;if(e.i<3)this.cb('ev',e)}}
-    if(e.t==='sauk'){e.x=.5+.5*Math.sin(e.at*e.f*2.6)}if(e.at>=e.T){if(e.t==='sauk'){this.ev=null;this.goal('akhir')}else this.habisEv(e)}}
-  rosak(n,w){n*=1+.7*(this.fish?.I.sus||0);this.kb-=n;if(n>.002)this.sebab=w}
+    if(e.t==='sauk'){e.x=.5+.5*Math.sin(e.at*e.f*2.6)}if(e.at>=e.T){if(e.t==='sauk'){this.ev=null;if((this.fish.sk=(this.fish.sk||0)+1)>1)return this.land(); /* dua kali tak ditekan: tangguk sendiri, jangan biar lawan tak habis-habis */this.goal('akhir')}else this.habisEv(e)}}
+  rosak(n,w){n*=1+.7*(this.fish?.I.sus||0);if(this.dw)n*=w==='reba'?.4:w==='putus'&&GIGI[this.fish?.k]?.78:1;this.kb-=n;if(n>.002)this.sebab=w}
   // ---- fizik: joran + tali bersiri. Cari T supaya hujung joran(T) ke ikan = L + regangan tali
   rodDir(){const c=Math.cos(this.el),a=this.az+this.ry;return V(-Math.sin(a)*c,Math.sin(this.el),-Math.cos(a)*c)}
   solve(q,L){const h=this.hand,d=this.dir,RL=this.RL,TAB=this.TAB,S=this.sN||(this.sN=V()),l=V(q.x-h.x-d.x*RL,q.y-h.y-d.y*RL,q.z-h.z-d.z*RL).normalize(),c=clamp(l.dot(d),-1,1),ph=Math.acos(c);S.copy(l).addScaledVector(d,-c);if(S.lengthSq()<1e-6)S.set(0,-1,0);S.normalize();this.ph=ph;const kL=Math.min(170,900/Math.max(L,2)),dist=F=>{const[a,b]=bend(TAB,F,ph);return Math.hypot(h.x+d.x*a+S.x*b-q.x,h.y+d.y*a+S.y*b-q.y,h.z+d.z*a+S.z*b-q.z)};this.dist=dist;this.kL=kL;if(dist(0)<=L)return 0;let lo=0,hi=259;for(let i=0;i<11;i++){const m=(lo+hi)/2;if(dist(m)-m/kL>L)lo=m;else hi=m}return(lo+hi)/2}
@@ -168,9 +170,13 @@ export class Pancing{
     if(this.T<1&&f.t>1.2&&f.ai!=='rehat'&&f.ai!=='lompat'){this.slackT+=dt;if(this.slackT>1.1)this.rosak(.10*dt,'kendur')}else this.slackT=Math.max(0,this.slackT-dt*3);
     this.reb=0;for(const r of REBA.concat(ROCK))if(Math.hypot(r.x-p.x,r.z-p.z)<(r.r||1)+.35){this.reb=1;break}if(this.reb&&this.T>8)this.rosak(.05*dt,'reba');
     if(this.kb<=0)return this.lose(this.sebab||'putus');if(this.L>74.5)return this.lose('habis');
-    const lh=Math.hypot(p.x-h.x,p.z-h.z),lemah=this.E<.16||f.t>(f.m<.25?3:5)&&f.F*(.22+.78*Math.pow(this.E,.6))<(this.j?15:11);if(!this.ev&&f.t>2.2&&lemah&&lh<ds&&(this.L<4.6||lh<2.4||!this.j&&this.hold)){if(f.m<(this.j?.7:1.4))return this.angkat();this.goal('rehat');f.ad=99;this.mula('sauk')}
+    const lh=Math.hypot(p.x-h.x,p.z-h.z),lemah=this.E<.16||f.t>(f.m<.25?3:5)&&f.F*(.22+.78*Math.pow(this.E,.6))<(this.j?15:11);if(lemah)this.dekati(dt,lh);
+    // tebing atau pokok masih menghalang: jangan biar dia tersangkut selamanya
+    f.lm=lemah&&lh<9&&(this.hold||f.lm>0)?(f.lm||0)+dt:0;if(!this.ev&&f.t>2.2&&lemah&&(lh<ds&&(this.L<4.6||lh<2.4||!this.j&&this.hold)||f.lm>6)){if(f.m<(this.j?.7:1.4))return this.angkat();this.goal('rehat');f.ad=99;this.mula('sauk')}
     if(this.ev?.t==='sauk'){const c=V(h.x-p.x,0,h.z-p.z),d=c.length();if(d>2.3)p.addScaledVector(c,.5*dt)}
     f.ph+=dt*(5+15*f.eff*(.3+.7*this.E))/Math.sqrt(.5+f.len);if((this.rt=(this.rt||0)-dt)<0&&p.y>-.55){this.rt=.35;this.splash.ring(p)}if(p.y<.02&&(p.y>-.22&&v.length()>1&&this.R()<dt*5||p.y>-.05&&this.T>4&&this.R()<dt*4))this.splash.at(p,.25+f.len*.3)}
+  // ikan dah lemah tapi tebing halang dia: pemain melangkah ke gigi air untuk menyauk, sambil gulung tali yang kendur
+  dekati(dt,lh){const k=this.kaki,p=this.p;if(!k||!this.jejak||lh<2.7||lh>11||this.udara||this.ev&&this.ev.t!=='sauk')return;const a=Math.atan2(p.x-k.x,p.z-k.z),d=1.05*dt;for(const o of[0,.6,-.6,1.2,-1.2]){const x=k.x+Math.sin(a+o)*d,z=k.z+Math.cos(a+o)*d;if(this.jejak(k.x+Math.sin(a+o)*(d+.12),k.z+Math.cos(a+o)*(d+.12))){k.x=x;k.z=z;this.L=Math.min(this.L,this.tip.distanceTo(p)+.12);if((this.lkh=(this.lkh||0)-dt)<0){this.lkh=.62;this.cb('langkah')}return}}}
   // ikan kecil: sekali angkat, dia berayun di hujung tali terus ke tangan
   angkat(){const f=this.fish;this.goal('rehat');f.ad=99;this.hold=false;this.slackT=0;this.v.set(0,0,0);this.shade.visible=false;this.ev={t:'angkat',at:0,ok:1,T:.80+.30*sm(.1,1.4,f.m),p0:this.p.clone()};this.splash.at(this.p,clamp(.35+f.len));this.splash.ring(this.p);this.snd.splash(.6,0);this.cb('angkat',f)}
   ayun(dt){const f=this.fish,e=this.ev,p=this.p,o=this.mata;e.at+=dt;const u=clamp(e.at/e.T),k=u*u*(3-2*u),c=Math.cos(this.az),s=Math.sin(this.az),y0=e.p0.y;f.ph+=dt*9;f.h+=dt*1.3;const qx=o.x-s*.95,qz=o.z-c*.95,qy=o.y-.27-f.len*.16;p.x=lerp(e.p0.x,qx,k);p.z=lerp(e.p0.z,qz,k);p.y=lerp(y0,qy,1-(1-u)*(1-u));this.T=f.m*9.81*(1.15+.5*Math.sin(u*Math.PI));this.L=this.tip.distanceTo(p);this.slip=0;this.amaranT=0;if(this.R()<dt*26)this.splash.at(V(p.x,0,p.z),.12);if(u>=1){const M=this.models[f.k];this.dr=M?{p:M.g.position.clone(),q:M.g.quaternion.clone()}:null;this.land()}}
@@ -224,7 +230,7 @@ export class Pancing{
     const g=this.bite;if((!g||g.ph==='dekat'||g.ph==='intai')){if(this.hold){if(bul){this.ho=(this.ho||0)+dt;if(this.ho>.25){this.ho=0;if(g){g.f.mood='leka'}this.reset('sedia');this.cb('tarik');return}}else{mv=lure?1.05:1.5;b.x+=dx/d*mv*dt;b.z+=dz/d*mv*dt}}else this.ho=0;b.x+=flow*dt*(lure?.25:g?0:1)}
     this.L=Math.max(1,this.tip.distanceTo(b)*(this.hold?1.002:1.02));this.crS=mv;this.T=this.hold?3.5:.8;if(this.hold&&(this.rt=(this.rt||0)-dt)<0){this.rt=.45;this.splash.ring(b)}
     if(d<(bul?.3:1.6)&&!bul||height(b.x,b.z)>-.2){if(g)g.f.mood='leka';this.reset('sedia');this.cb('tarik');return}
-    if(!g){this.acc+=dt*(lure?(mv?1.5:.25):mv?.2:1);if(lure&&!mv){this.diam+=dt;if(this.diam>2.2&&!this.hintl){this.hintl=1;this.cb('gewangdiam')}}
+    if(!g){this.acc+=dt*(this.pati?1.35:1)*(lure?(mv?1.5:.25):mv?.2:1);if(lure&&!mv){this.diam+=dt;if(this.diam>2.2&&!this.hintl){this.hintl=1;this.cb('gewangdiam')}}
       const f=this.kaw.filter(f=>f.life>0&&f.mood==='leka').map(f=>[f,Math.hypot(f.p.x-b.x,f.p.z-b.z)]).sort((a,c)=>a[1]-c[1])[0];if(f&&f[1]<(lure&&mv?3.4:2.2)&&this.acc>1.2&&f[0]!==this.tol){this.minat(f[0])}else if(this.acc>this.need&&this.bolehSampah&&this.R()<lerp(.34,.04,AIR.v/100)){this.sm={k:pilihSampah(this.R),t:0};this.acc=0}else if(this.acc>this.need){const n=this.lahir(pl,b);this.acc=0;this.need=4+this.R()*4;if(n){n.a=.05;if(this.kaw.length>4)this.kaw.shift();this.minat(n)}}}
     else{g.t+=dt;const f=g.f;f.t+=dt;if(g.ph==='dekat'||g.ph==='intai'){const go=!lure||mv>0||g.ph==='intai',q=go?this.renang(f,b.x,b.z,g.ph==='intai'?.8:1.25+.5*g.wk,dt):this.renang(f,b.x+1,b.z,.3,dt),rn=f.len*.42+.14;if(g.ph==='intai'&&(q<rn+.35||g.t>4)){this.bite=null;f.mood='tolak';f.t=0;this.tol=f;this.acc=0;this.cb('tolak',f);return}if(q<rn+.10||g.t>7){g.ph=g.n?'cubit':'telan';g.t=0;if(g.ph==='telan')this.take(g)}}
       else if(g.ph==='cubit'){const c=.78+.35*g.wk,x=g.t%c;this.dip=x<.2?.42*Math.sin(x/.2*Math.PI):0;f.h+=clamp(angd(f.h,Math.atan2(b.x-f.p.x,b.z-f.p.z)),-1,1)*3*dt;if(x<dt*1.5&&Math.floor(g.t/c)<g.n){this.splash.ring(b);this.snd.burst(.05,900,2,.12,0);this.cb('cubit')}if(g.t>c*g.n+.25){g.ph='telan';g.t=0;this.take(g)}}
