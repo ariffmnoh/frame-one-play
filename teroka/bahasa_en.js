@@ -1031,5 +1031,12 @@ export default {
 "¤ dah siap kerja": "¤ finished the job",
 "¤ minit": "¤ min",
 "¤ minit, dapat ¤ atau ¤ ekor": "¤ min, brings ¤ or ¤",
-"¤ saat": "¤ s"
+"¤ saat": "¤ s",
+"Usap dengan jari.": "Stroke with your finger.",
+"Tekan bola, leret ke atas, lepas.": "Hold the ball, swipe up, let go.",
+"Gerakkan umpan dengan jari. Perlahan, kemudian berhenti.": "Move the lure with your finger. Slowly, then stop.",
+"Nama kucing": "Cat name",
+"Nama anjing": "Dog name",
+"Belai": "Pet",
+"Main": "Play"
 };

@@ -36,6 +36,18 @@ export class Sound{
   // siren didengar dari jauh, kemudian dari dalam kabin: ditapis dan perlahan
   siren(v){const C=this.c;if(!C)return;if(!this.sn){const o=C.createOscillator(),l=C.createOscillator(),k=C.createGain(),b=C.createBiquadFilter(),a=C.createGain(),e=C.createBufferSource(),eb=C.createBiquadFilter(),ea=C.createGain();o.type='sawtooth';o.frequency.value=900;l.type='triangle';l.frequency.value=.28;k.gain.value=420;l.connect(k).connect(o.frequency);b.type='lowpass';b.frequency.value=700;b.Q.value=.6;a.gain.value=0;o.connect(b).connect(a).connect(this.m);e.buffer=this.n;e.loop=true;eb.type='lowpass';eb.frequency.value=130;ea.gain.value=0;e.connect(eb).connect(ea).connect(this.m);o.start();l.start();e.start();this.sn={a,b,ea}}const t=C.currentTime;this.sn.a.gain.setTargetAtTime(v?.035:0,t,v?1.6:.25)}
   dalam(v){this.dlm=v;if(!this.c)return;const t=this.c.currentTime;this.am.gain.setTargetAtTime(v?.05:1,t,.2);if(this.sn){this.sn.ea.gain.setTargetAtTime(v?.5:0,t,.2);this.sn.b.frequency.setTargetAtTime(v?1000:700,t,.2)}}
+  // dengkur kucing: denyut 23 kali sesaat masuk, 22 keluar, berselang mengikut nafas
+  gelung(k,s,f){const C=this.c;if(!C)return null;this.gl_=this.gl_||{};if(this.gl_[k])return this.gl_[k];const n=Math.floor(C.sampleRate*s),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);f(d,C.sampleRate,n);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m||1;const o=C.createBufferSource();o.buffer=b;o.loop=true;const a=C.createGain();a.gain.value=0;o.connect(a).connect(this.m);o.start();return this.gl_[k]={o,a}}
+  dengkur(v){if(!this.c||v<=0&&!this.gl_?.dengkur)return;const g=this.gelung('dengkur',2.6,(d,r,n)=>{let y=0,z=0,u=0;const T1=1.42,T2=1.10;for(let i=0;i<n;i++){const t=i/r,ex=t<T1,q=ex?t/T1:(t-T1-.04)/(T2),f=ex?22:23.2,e=q<0||q>1?0:Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,q))),.45)*(ex?1:.72);u+=f/r;const p=u%1,im=Math.exp(-p*9)*(Math.random()*2-1)*.9+Math.exp(-p*22)*1.1;y+=(im-y)*.055;z+=(y-z)*.09;d[i]=(z*1.5+(y-z)*.55)*e}});g?.a.gain.setTargetAtTime(v*.42,this.c.currentTime,.35)}
+  // nafas anjing yang mengah
+  mengah(v){if(!this.c||v<=0&&!this.gl_?.mengah)return;const g=this.gelung('mengah',2.0,(d,r,n)=>{let l=0,b=0;for(let i=0;i<n;i++){const t=i/r,p=(t*4)%1,ex=p<.52,q=ex?p/.52:(p-.52)/.48,e=Math.pow(Math.sin(Math.PI*q),1.3)*(ex?1:.5),x=Math.random()*2-1,k=ex?.26:.40;l+=(x-l)*k;b+=(l-b)*.05;d[i]=(l-b)*e*(1+.15*Math.sin(t*3.1))}});g?.a.gain.setTargetAtTime(v*.050,this.c.currentTime,.25)}
+  usap(g){this.burst(.13,2100,.5,g*.030,0,'bandpass',.35)}
+  hidu(){for(let i=0;i<4;i++)setTimeout(()=>this.burst(.06,2700,.8,.05,0,'bandpass',.3),i*115)}
+  gigit(){this.burst(.05,900,1.4,.14,0,'bandpass',.05)}
+  lantun(v){this.burst(.07,190+v*90,1.6,.30*v,0,'bandpass',.04);this.burst(.04,900,1,.10*v,0,'bandpass',.05)}
+  baling(){this.burst(.22,900,.7,.07,0,'bandpass',.45)}
+  cakar(){this.burst(.06,1700,.8,.07,0,'bandpass',.1)}
+  mendarat(){this.burst(.07,170,1.4,.16,0,'bandpass',.05)}
   gali(){this.burst(.09,420,.9,.55,.05,'bandpass',.03);this.burst(.07,2300,.6,.16,.05)}
   batu(){this.burst(.11,240,1.3,.7,0,'bandpass',.02);this.burst(.05,1700,1.1,.22,0)}
   duit(){if(this.c)[1320,1760,2640].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,.05),i*70))}
