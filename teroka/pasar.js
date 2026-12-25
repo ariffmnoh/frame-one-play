@@ -4,7 +4,7 @@ import {IKAN,UMPAN,HIDUP,suka,panjang,AIR} from './ikan.js';
 import {SAMPAH,RESIPI,KITAR} from './sampah.js';
 import {BEG,KECIL,ruang} from './beg.js';
 import {JORAN} from './pancing.js';
-import {TANGKI,KAMERA} from './rumah.js';
+import {TANGKI,KAMERA,semuaT} from './rumah.js';
 import {clamp,lerp,sm,rng} from './world.js';
 // umpan yang dijual: [harga RM, bilangan]
 export const HU={cacing:[5,10],ikan:[8,8],gewang:[28,1]};
@@ -30,7 +30,7 @@ export class Pasar{
   // ---- ikan
   // akuarium paling kecil yang muat dan masih ada ruang. -1 = tiada
   ruang(t){return TANGKI[t].muat-this.S.ikan.filter(q=>q.loc==='aq'&&q.tg===t).length}
-  tangki(f){for(const t of[...this.S.tanks].sort((a,b)=>a-b))if(f.cm<=TANGKI[t].cm&&this.ruang(t)>0)return t;return-1}
+  tangki(f){for(const t of[...semuaT(this.S)].sort((a,b)=>a-b))if(f.cm<=TANGKI[t].cm&&this.ruang(t)>0)return t;return-1}
   muat(f){return this.tangki(f)>=0}
   masuk(f){const t=f.ic?-1:this.tangki(f);if(t>=0){f.loc='aq';f.tg=t}else this.ais(f);return f}
   // peti ais: mula kira kesegaran. pk = ada pek ais masa balik
@@ -84,7 +84,7 @@ export class Pasar{
       const naik=(k,A,g)=>A.map((o,i)=>({n:o.n,d:o.d+(o.muat?$L` Kad muat ${o.muat} gambar.`:''),g:g(i),rm:o.rm,s:S[k]===i?'guna':S[k]>i||(S.pu?.[k]||0)>=i?'ada':'beli',f:()=>{const pu=S.pu=S.pu||{};if(!(S[k]>i||(pu[k]||0)>=i)){if(S.rm<o.rm)return;S.rm-=o.rm;pu[k]=Math.max(pu[k]||0,i);this.dibeli?.(o)}pu[k]=Math.max(pu[k]||0,S[k]);S[k]=i;this.save();this.tukar?.(k);this.lukis()}}));
       if(R.k==='joran')seksi(R.isi,naik('joran',JORAN,i=>this.gam_('j'+i)));if(R.k==='kam')seksi(R.isi,naik('kam',KAMERA,i=>this.gam_('c'+i)));if(R.k==='umpan'){seksi(R.isi,Object.entries(HU).map(([u,[rm,n]])=>({n:n>1?$L`${UMPAN[u][0]}, ${n} ekor`:UMPAN[u][0],d:$L('Disukai ')+suka(u).slice(0,3).map(k=>IKAN[k].n.toLowerCase()).join(', ')+'.'+$L` Ada ${S.bg[u]}.`,g:this.gam_('u'+u),rm,s:'beli',f:()=>{if(S.rm<rm)return;S.rm-=rm;S.bg[u]+=n;this.dibeli?.({n:u==='cacing'?$L('10 ekor cacing'):u==='ikan'?$L('8 ekor anak ikan'):UMPAN[u][0]});this.save();this.tukar?.('um');this.lukis()}})));R.isi.append(el('p','nt',$L('Cacing boleh digali percuma. Belalang, katak dan buah engkabang tak dijual, cari sendiri di hutan.')))}
       if(R.k==='barang')seksi(R.isi,[...BEG.slice(1).map((o,i)=>({n:o.n,d:o.d,g:this.gam_('b'+(i+1)),rm:o.rm,s:S.beg.lv>i?'milik':'beli',f:()=>{if(S.beg.lv>i||S.rm<o.rm)return;S.rm-=o.rm;S.beg.lv=i+1;this.dibeli?.(o);this.save();this.tukar?.('beg');this.lukis()}})),{n:$L('Jaring serangga'),d:$L('Lebih besar dan lebih panjang daripada tangguk lama kau. Tak perlu dekat sangat dengan belalang dan katak.'),g:this.gam_('xjaring'),rm:JARING_RM,s:S.al.jaring?'milik':'beli',f:()=>{if(S.al.jaring||S.rm<JARING_RM)return;S.rm-=JARING_RM;S.al.jaring=1;this.dibeli?.({n:$L('Jaring serangga')});this.save();this.tukar?.('al');this.lukis()}},...KECIL.filter(o=>o.rm).map(o=>({n:o.n,d:o.p+'.',g:this.gam_('k'+o.id),rm:o.rm,s:S.beg.ada[o.id]?'milik':'beli',f:()=>{this.beliK(o);this.lukis()}}))]);
-      if(R.k==='tangki')seksi(R.isi,TANGKI.map((o,i)=>({n:o.n,d:o.d+(i?' '+$L('Akuarium lama kekal.'):''),g:this.gam_('t'+i),rm:o.rm,s:S.tanks.includes(i)?'milik':'beli',f:()=>{if(S.tanks.includes(i)||S.rm<o.rm)return;S.rm-=o.rm;S.tanks=[...S.tanks,i].sort();S.tank=Math.max(...S.tanks);this.dibeli?.(o);this.save();this.tukar?.('tank');this.lukis()}})));}}
+      if(R.k==='tangki')seksi(R.isi,TANGKI.filter(o=>!o.luar).map((o,i)=>({n:o.n,d:o.d+(i?' '+$L('Akuarium lama kekal.'):''),g:this.gam_('t'+i),rm:o.rm,s:S.tanks.includes(i)?'milik':'beli',f:()=>{if(S.tanks.includes(i)||S.rm<o.rm)return;S.rm-=o.rm;S.tanks=[...S.tanks,i].sort();S.tank=Math.max(...S.tanks);this.dibeli?.(o);this.save();this.tukar?.('tank');this.lukis()}})));}}
   pilihItem(i){this.item=i;const r=this.S.jual.filter(q=>q.jenis===i.jenis&&(i.jenis==='ikan'?q.a===i.o.k:q.a.split(':')[0]===i.o.sp)).slice(-1)[0];this.harga=r?Math.max(1,Math.round(i.jenis==='ikan'?r.rm/r.kg*i.o.kg:r.rm)):10;this.lukis()}
   // lajur kiri: kategori dalam tab ini. Pulangkan bekas isi dan kategori yang dipilih
   rel(L){const el=this.el,J=this.badan,T=this.tab,k=L.some(q=>q[0]===this.kat[T])?this.kat[T]:L[0][0],r=el('div'),isi=el('div');r.id='prel';J.classList.add('rel');for(const[a,n,b]of L){const q=el('button','',n);if(b!=null)q.append(el('i','',b));q.setAttribute('aria-pressed',a===k);q.onclick=()=>{this.kat[T]=a;this.badan.parentElement.scrollTop=0;this.lukis()};r.append(q)}J.replaceChildren(r,isi);return{k,isi}}

@@ -36,6 +36,8 @@ export class Sound{
   // siren didengar dari jauh, kemudian dari dalam kabin: ditapis dan perlahan
   siren(v){const C=this.c;if(!C)return;if(!this.sn){const o=C.createOscillator(),l=C.createOscillator(),k=C.createGain(),b=C.createBiquadFilter(),a=C.createGain(),e=C.createBufferSource(),eb=C.createBiquadFilter(),ea=C.createGain();o.type='sawtooth';o.frequency.value=900;l.type='triangle';l.frequency.value=.28;k.gain.value=420;l.connect(k).connect(o.frequency);b.type='lowpass';b.frequency.value=700;b.Q.value=.6;a.gain.value=0;o.connect(b).connect(a).connect(this.m);e.buffer=this.n;e.loop=true;eb.type='lowpass';eb.frequency.value=130;ea.gain.value=0;e.connect(eb).connect(ea).connect(this.m);o.start();l.start();e.start();this.sn={a,b,ea}}const t=C.currentTime;this.sn.a.gain.setTargetAtTime(v?.035:0,t,v?1.6:.25)}
   dalam(v){this.dlm=v;if(!this.c)return;const t=this.c.currentTime;this.am.gain.setTargetAtTime(v?.05:1,t,.2);if(this.sn){this.sn.ea.gain.setTargetAtTime(v?.5:0,t,.2);this.sn.b.frequency.setTargetAtTime(v?1000:700,t,.2)}}
+  gali(){this.burst(.09,420,.9,.55,.05,'bandpass',.03);this.burst(.07,2300,.6,.16,.05)}
+  batu(){this.burst(.11,240,1.3,.7,0,'bandpass',.02);this.burst(.05,1700,1.1,.22,0)}
   duit(){if(this.c)[1320,1760,2640].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,.05),i*70))}
   snap(){this.burst(.09,3400,.7,.9,0,'bandpass',.02);this.burst(.22,700,.8,.4,0)}
   win(){if(this.c)[523,659,784].forEach((f,i)=>setTimeout(()=>this.tone(f,.35,.09),i*110))}
