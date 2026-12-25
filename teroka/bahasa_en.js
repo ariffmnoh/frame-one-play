@@ -1052,5 +1052,14 @@ export default {
 "¤ jumpa cacing. Pergi dekat untuk ambil.": "¤ found worms. Go closer to take them.",
 "¤ pandang ke arah sesuatu.": "¤ is looking at something.",
 "Tekan ¤ untuk belai atau main bola.": "Tap ¤ to pet him or play ball.",
-"Tekan K untuk belai ¤ atau main bola.": "Press K to pet ¤ or play ball."
+"Tekan K untuk belai ¤ atau main bola.": "Press K to pet ¤ or play ball.",
+"Masuk": "Go in",
+"Masuk rumah": "Go inside",
+"Perahu": "Boat",
+"Naik perahu": "Take the boat",
+"Naik perahu ke mana?": "Take the boat to?",
+"Pangkalan rumah": "Home jetty",
+"Hulu, kau belum pernah sampai": "Upriver, not visited yet",
+"Batang buluh, kamera lama ayah, dan sungai di depan rumah. Mula dari situ.": "A bamboo pole, Dad's old camera, and the river in front of the house. Start from there.",
+"Rumah kau di tepi sungai. Naik tangga dan tekan Masuk bila nak balik. Perahu ada di pangkalan.": "Your house is by the river. Climb the stairs and press Go in when you want to head back. There's a boat at the jetty."
 };

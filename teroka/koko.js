@@ -20,7 +20,7 @@ export class Koko extends Anjing{
     const b=this.bola=new Bola(o.scene,(x,z)=>this.tanah(x,z),null);b.m.userData.noMask=1;b.m.visible=false;b.m.castShadow=false;kabus(b.m);b.halang=q=>this.pantul(q);b.gs=.17;/* daun kering lebih menahan gulingan daripada rumput (anggaran) */this.main_=0}
   // ---- tanah dan halangan
   tanah(x,z){let y=tanahY(x,z);for(const b of this.o.CU.lb?[...this.o.CU.bs,...this.o.CU.lb]:this.o.CU.bs)if(Math.abs(b.x-x)<.5&&Math.abs(b.z-z)<.5)y=Math.max(y,b.y+b.di(x-b.x,z-b.z));return y}
-  ok(x,z,r=.24){if(x<-49||x>128)return false;const d=onBridge(x,z)||onJetty(x,z);if(!d&&height(x,z)<.07)return false;
+  ok(x,z,r=.24){if(x<-65||x>128)return false;const d=onBridge(x,z)||onJetty(x,z);if(!d&&height(x,z)<.07)return false;
     // tepi jeti dan jambatan: jangan duduk di bawah lantai, jangan jatuh dari tepi
     if(d||this.dekJ(x,z)){const y=d?tanahY(x,z):height(x,z);for(const[a,b]of[[.34,0],[-.34,0],[0,.34],[0,-.34]]){const e=onBridge(x+a,z+b)||onJetty(x+a,z+b);if(d?!e&&height(x+a*.5,z+b*.5)<y-.35&&!(onBridge(x+a*.5,z+b*.5)||onJetty(x+a*.5,z+b*.5)):e&&tanahY(x+a,z+b)>y+.22)return false}}
    for(const t of this.pt.di(x,z))if(Math.hypot(t.x-x,t.z-z)<t.r+r)return false;return true}
@@ -92,6 +92,9 @@ export class Koko extends Anjing{
   *undur(){const a=this.a,F=this.F,s=R()<.5?-1:1,p=a.pos.clone().addScaledVector(F.r,s*1.05).addScaledVector(F.f,.7);a.lihat=null;yield*this.ke(p,1.0,{had:4});yield*this.hadap(a.h+s*.3);yield*this.gaya('duduk',.6,3.5);this.suka=0;this.sk=null;this.jalankan(this.belai())}
   // ---- masuk hutan, keluar, dan panggilan
   mula(){const a=this.a;this.lp.copy(this.o.pl.pos);this.vp.set(0,0,0);this.cdC=9;this.cdB=16;this.cdN=12;this.nC=this.nB=0;this.uk=0;this.cw=null;this.bw_=null;this.gigit=0;this.ln=null;this.main_=0;const L=[[2.6,1.0],[2.2,-1.1],[1.4,1.2],[-1.4,.6],[-2,0]];let p=null;for(const[f,r]of L){const c=this.relP(f,r);if(this.ok(c.x,c.z)){p=c;break}}p=p||this.o.pl.pos.clone();this.letak(p.x,p.z,this.o.pl.yaw+Math.PI+.4);this.bk_=p.clone();a.pose='diri';a.u=1;a.terbang=0;a.lt=0;a.g.visible=true;this.ada=1;a.lihat=null;this.ekK=.8;this.jalankan(this.ikut(),'ikut');this.o.cb('mula')}
+  segarHalangan(){this.pt=new Petak(this.o.trunks)}
+  // naik perahu bersama pemain: tempat baru, tapi had gali dan tangkap satu perjalanan kekal
+  pindah(){const a=[this.nC,this.nB,this.cdC,this.cdB];this.mula();[this.nC,this.nB,this.cdC,this.cdB]=a}
   tamat(){this.ada=0;this.lepasBelalang();this.cw=null;this.a.g.visible=this.by.visible=this.bola.m.visible=false;this.sk=null}
   lepasBelalang(){const e=this.bw_;if(e){e.beku=0;e.st='duduk';e.ada=false;e.nt=20;e.o.g.visible=false;this.bw_=null}this.gigit=0}
   // tempat paling lapang di sekeliling pemain, ikut pandangan dia dulu
