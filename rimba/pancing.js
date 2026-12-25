@@ -4,6 +4,7 @@ import * as T from 'three';
 import {patch,merge,clamp,lerp,sm,height,groundY,riverZ,wide,pool,rapid,ROCK} from './world.js';
 import {Ikan,IKAN,UMPAN,berat,panjang,perut,tebal,atas} from './ikan.js';
 import {SAMPAH,sampahMesh,pilihSampah} from './sampah.js';
+import {belalangMesh,katakMesh} from './umpan.js';
 import {Lengan,pegang,dudukkan,pusingSelesa,pergelangan,silinder,keratan,kapsulZ,kotakS,bujurS,campurM,sikuDari} from './tangan.js';
 export {Lengan,pegang,dudukkan,pusingSelesa,silinder};
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2,D=Math.PI/180;
@@ -40,6 +41,7 @@ export function pangkal(j,mat=matikan){const B=new T.Group(),add=(g,o,k,p=B)=>{c
 export function umpanMesh(k,mat=matikan){const tg=(g,f)=>{const p=g.attributes.position,C=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)C.set(f(p.getX(i),p.getY(i),p.getZ(i)),i*3);g.setAttribute('color',new T.BufferAttribute(C,3));return g};
   if(k==='gewang'){const b=tg(new T.SphereGeometry(1,22,16).scale(.0115,.0155,.048),(x,y,z)=>z>.030?[.70,.10,.02]:y>.004?[.03,.14,.10]:y>-.004&&Math.sin(z*420)>.2?[.05,.05,.05]:[.74,.72,.56]),e=[1,-1].map(s=>tg(new T.SphereGeometry(.0042,10,8).translate(s*.0085,.004,.033),x=>Math.abs(x)>.0118?[.01,.01,.01]:[.8,.65,.1])),l=tg(new T.BoxGeometry(.012,.0012,.016).rotateX(.8).translate(0,-.013,.046),()=>[.65,.72,.74]),h=[-.026,.012].map(z=>tg(new T.TorusGeometry(.0065,.0009,6,14,4.4).rotateY(Math.PI/2).translate(0,-.021,z),()=>[.5,.5,.52]));return new T.Mesh(merge([b,...e,l,...h]),mat({vertexColors:true,roughness:.22,metalness:.25},'umpangewang'))}
   if(k==='cacing')return new T.Mesh(tg(new T.TubeGeometry(new T.CatmullRomCurve3([V(0,.036,0),V(.014,.020,.004),V(-.004,.006,.008),V(-.016,-.006,0),V(.004,-.020,-.004),V(.016,-.032,.002)]),44,.0042,9),(x,y)=>Math.sin(y*900)>.55?[.20,.055,.045]:y>.012&&y<.020?[.52,.22,.17]:[.36,.11,.085]),mat({vertexColors:true,roughness:.32},'umpancacing'));
+  if(k==='belalang'||k==='katak'){const o=k==='katak'?katakMesh(mat):belalangMesh(mat);o.scale.setScalar(k==='katak'?1.15:1.35);const w=new T.Group();w.add(o);return w}
   if(k==='ikan'){const b=tg(new T.SphereGeometry(1,20,14).scale(.0065,.0135,.036),(x,y,z)=>y>.005?[.12,.16,.13]:Math.abs(y)<.0022?[.06,.07,.07]:[.66,.68,.64]),t=tg(new T.CircleGeometry(.013,3).rotateY(Math.PI/2).rotateX(Math.PI/2).translate(0,0,-.040),()=>[.55,.45,.25]),e=[1,-1].map(s=>tg(new T.SphereGeometry(.0026,8,6).translate(s*.0045,.003,.026),()=>[.01,.01,.01]));return new T.Mesh(merge([b,t,...e]),mat({vertexColors:true,metalness:.3,roughness:.25,side:T.DoubleSide},'umpanikan'))}
   const L=[tg(new T.SphereGeometry(.0145,16,12).scale(1,1.25,1),(x,y)=>y>.012?[.34,.20,.07]:[.20,.085,.03])];for(let i=0;i<3;i++){const g=new T.PlaneGeometry(.017,.082,2,8),p=g.attributes.position;for(let q=0;q<p.count;q++){const v=(p.getY(q)+.041)/.082;p.setX(q,p.getX(q)*Math.sin(.35+v*2.6)*1.1);p.setZ(q,.026*v*v)}g.translate(0,.055,0);g.rotateY(i*2.1);g.computeVertexNormals();L.push(tg(g,(x,y)=>[.46-.8*y,.17,.055]))}return new T.Mesh(merge(L),mat({vertexColors:true,roughness:.62,side:T.DoubleSide},'umpanbuah'))}
 
