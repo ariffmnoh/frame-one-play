@@ -19,10 +19,14 @@ export {RM};
 export class Pasar{
   constructor(o){Object.assign(this,o);const S=this.S;for(const[k,v]of[['ikan',[]],['iklan',[]],['jual',[]],['um',{cacing:1}]])S[k]=S[k]||v;for(const[k,v]of[['rm',0],['joran',0],['kam',0],['tank',0],['stok',.72],['nid',1]])S[k]=S[k]??v;const h=hari();if(S.stokH!==h){S.stok=clamp(S.stok+(S.stokH?.04:0),.1,1);S.stokH=h}this.tab='jual';this.item=null;this.harga=10;this.gam={}}
   // ---- ikan
-  muat(f){const t=TANGKI[this.S.tank];return f.cm<=t.cm&&this.S.ikan.filter(q=>q.loc==='aq').length<t.muat}
+  // akuarium paling kecil yang muat dan masih ada ruang. -1 = tiada
+  ruang(t){return TANGKI[t].muat-this.S.ikan.filter(q=>q.loc==='aq'&&q.tg===t).length}
+  tangki(f){for(const t of[...this.S.tanks].sort((a,b)=>a-b))if(f.cm<=TANGKI[t].cm&&this.ruang(t)>0)return t;return-1}
+  muat(f){return this.tangki(f)>=0}
+  masuk(f){const t=this.tangki(f);if(t>=0){f.loc='aq';f.tg=t}else f.loc='tong';return f}
   tong(){return this.S.ikan.filter(f=>f.loc==='tong')}
   boleh(f){return this.muat(f)||this.tong().length<5}
-  simpan(f){const S=this.S,q={id:S.nid++,k:f.k,kg:f.kg,cm:f.cm,t:Date.now(),loc:'tong'};q.loc=this.muat(q)?'aq':'tong';S.ikan.push(q);S.stok=clamp(S.stok-(matang(q)?.007:.045),.1,1);this.save();return q}
+  simpan(f){const S=this.S,q={id:S.nid++,k:f.k,kg:f.kg,cm:f.cm,t:Date.now(),loc:'tong'};this.masuk(q);S.ikan.push(q);S.stok=clamp(S.stok-(matang(q)?.007:.045),.1,1);this.save();return q}
   lepas(f){const S=this.S;S.stok=clamp(S.stok+(matang(f)?.012:.022),.1,1);const r=matang(f)?4:12;S.pts+=r;S.st.lp=(S.st.lp||0)+1;this.save();return r}
   // ---- iklan
   letak(){const S=this.S,i=this.item;if(!i||S.iklan.length>=4)return;const F=i.jenis==='ikan'?nilaiIkan(i.o):nilaiFoto(i.o,S);S.iklan.push({id:S.nid++,jenis:i.jenis,ref:i.o.id,n:i.n,th:i.th,a:i.jenis==='ikan'?i.o.k:i.o.sp+':'+i.o.act,kg:i.o.kg,P:this.harga,F,nx:2.5+Math.random()*2.5,lihat:0,chat:null,tawar:null,um:0});if(i.jenis==='ikan')S.ikan.find(f=>f.id===i.o.id).loc='iklan';else this.tanda(i.o.id,{iklan:1});this.item=null;this.tab='iklan';this.save();this.lukis()}
@@ -33,7 +37,7 @@ export class Pasar{
     if(ub){this.save();if(this.buka&&this.tab==='iklan')this.lukis()}return ub}
   laku(a,rm,o,m){const S=this.S;S.rm+=rm;S.iklan=S.iklan.filter(q=>q!==a);if(a.jenis==='ikan')S.ikan=S.ikan.filter(f=>f.id!==a.ref);else this.tanda(a.ref,{iklan:0,sold:rm});S.jual.push({a:a.a,jenis:a.jenis,rm,kg:a.kg,s:Math.round(a.um),t:Date.now(),n:a.n});if(S.jual.length>160)S.jual.shift();S.st.jl=(S.st.jl||0)+1;this.save();this.terjual?.({n:a.n,rm,o,m,s:Math.round(a.um),th:a.th})}
   terima(a){this.laku(a,a.tawar.rm,a.chat[0],$L('Jadi! Terima kasih.'));this.lukis()}
-  turun(a){const S=this.S;S.iklan=S.iklan.filter(q=>q!==a);if(a.jenis==='ikan'){const f=S.ikan.find(f=>f.id===a.ref);if(f)f.loc=this.muat(f)?'aq':'tong'}else this.tanda(a.ref,{iklan:0});this.save();this.lukis()}
+  turun(a){const S=this.S;S.iklan=S.iklan.filter(q=>q!==a);if(a.jenis==='ikan'){const f=S.ikan.find(f=>f.id===a.ref);if(f)this.masuk(f)}else this.tanda(a.ref,{iklan:0});this.save();this.lukis()}
   tanda(id,o){this.tx('readonly',s=>s.get(id)).then(p=>p&&this.tx('readwrite',s=>s.put({...p,...o})))}
   // hanya jualan terakhir yang sama jenis
   rekod(i){const S=this.S,fk=i.jenis==='ikan',a=fk?i.o.k:i.o.sp,q=S.jual.filter(q=>q.jenis===i.jenis&&(fk?q.a:q.a.split(':')[0])===a).pop();return q?$L`Kali terakhir laku ${RM(q.rm)}${fk?$L` untuk ${q.kg} kg`:''}.`:''}
@@ -49,7 +53,7 @@ export class Pasar{
       if(S.jual.length){const j=S.jual[S.jual.length-1];J.append(el('p','jl1',$L`Jualan terakhir: ${j.n}, ${RM(j.rm)}`))}return}
     if(T0==='kedai'){const seksi=(t,A)=>{J.append(el('h3','',t));const g=el('div','kd');for(const a of A){const c=el('div','kad br'+(a.s==='guna'?' guna':'')),p=el('div','p');p.style.backgroundImage=`url(${a.g})`;c.append(p,el('b','',a.n),el('span','',a.d));const b=el('button',a.s==='beli'?'ut':'',a.s==='guna'?$L('Sedang guna'):a.s==='ada'?$L('Guna'):RM(a.rm));if(a.s==='milik')b.textContent=$L('Ada');if(a.s==='kunci')b.textContent=$L('Belum jumpa');b.disabled=/guna|milik|kunci/.test(a.s)||a.s==='beli'&&S.rm<a.rm;b.onclick=a.f;c.append(b);g.append(c)}J.append(g)};
       const naik=(k,A,g)=>A.map((o,i)=>({n:o.n,d:o.d,g:g(i),rm:o.rm,s:S[k]===i?'guna':S[k]>i||(S.pu?.[k]||0)>=i?'ada':'beli',f:()=>{const pu=S.pu=S.pu||{};if(!(S[k]>i||(pu[k]||0)>=i)){if(S.rm<o.rm)return;S.rm-=o.rm;pu[k]=Math.max(pu[k]||0,i);this.dibeli?.(o)}pu[k]=Math.max(pu[k]||0,S[k]);S[k]=i;this.save();this.tukar?.(k);this.lukis()}}));
-      seksi($L('Joran'),naik('joran',JORAN,i=>this.gam_('j'+i)));seksi($L('Kamera'),naik('kam',KAMERA,i=>this.gam_('c'+i)));seksi($L('Umpan'),Object.keys(UMPAN).map(u=>({n:UMPAN[u][0],d:u==='buah'&&!S.um.buah?$L('Tak dijual. Kutip sendiri di Pokok Engkabang.'):$L('Disukai ')+suka(u).slice(0,4).map(k=>IKAN[k].n.toLowerCase()).join(', ')+(suka(u).length>4?$L(' dan lain-lain.'):'.'),g:this.gam_('u'+u),rm:HU[u],s:S.um[u]?'milik':u==='buah'?'kunci':'beli',f:()=>{if(u==='buah'||S.rm<HU[u])return;S.rm-=HU[u];S.um[u]=1;this.dibeli?.({n:UMPAN[u][0]});this.save();this.tukar?.('um');this.lukis()}})));seksi($L('Akuarium'),naik('tank',TANGKI,i=>this.gam_('t'+i)));}}
+      seksi($L('Joran'),naik('joran',JORAN,i=>this.gam_('j'+i)));seksi($L('Kamera'),naik('kam',KAMERA,i=>this.gam_('c'+i)));seksi($L('Umpan'),Object.keys(UMPAN).map(u=>({n:UMPAN[u][0],d:u==='buah'&&!S.um.buah?$L('Tak dijual. Kutip sendiri di Pokok Engkabang.'):$L('Disukai ')+suka(u).slice(0,4).map(k=>IKAN[k].n.toLowerCase()).join(', ')+(suka(u).length>4?$L(' dan lain-lain.'):'.'),g:this.gam_('u'+u),rm:HU[u],s:S.um[u]?'milik':u==='buah'?'kunci':'beli',f:()=>{if(u==='buah'||S.rm<HU[u])return;S.rm-=HU[u];S.um[u]=1;this.dibeli?.({n:UMPAN[u][0]});this.save();this.tukar?.('um');this.lukis()}})));seksi($L('Akuarium'),TANGKI.map((o,i)=>({n:o.n,d:o.d+(i?' '+$L('Akuarium lama kekal.'):''),g:this.gam_('t'+i),rm:o.rm,s:S.tanks.includes(i)?'milik':'beli',f:()=>{if(S.tanks.includes(i)||S.rm<o.rm)return;S.rm-=o.rm;S.tanks=[...S.tanks,i].sort();S.tank=Math.max(...S.tanks);this.dibeli?.(o);this.save();this.tukar?.('tank');this.lukis()}})));}}
   pilihItem(i){this.item=i;const r=this.S.jual.filter(q=>q.jenis===i.jenis&&(i.jenis==='ikan'?q.a===i.o.k:q.a.split(':')[0]===i.o.sp)).slice(-1)[0];this.harga=r?Math.max(1,Math.round(i.jenis==='ikan'?r.rm/r.kg*i.o.kg:r.rm)):10;this.lukis()}
   kad(g,n,d,t,f){const el=this.el,c=el('button','kad'),p=el('div','p');p.style.backgroundImage=`url(${g})`;c.append(p,el('b','',n),el('span','',d));if(t)c.append(el('em','',t));c.onclick=f;return c}
   gikan(k){return this.gam_('i'+k)}

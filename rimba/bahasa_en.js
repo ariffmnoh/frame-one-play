@@ -718,5 +718,15 @@ export default {
 "menjulurkan leher": "stretching its neck",
 "meragut pucuk": "nibbling shoots",
 "mengunci cangkerang": "shutting its shell",
-"Main dalam bahasa": "Play in"
+"Bagi makan": "Feed",
+"Lapar": "Hungry",
+"Kenyang": "Full",
+"Separuh kenyang": "Half full",
+"Dalam tong": "In the bucket",
+"Pindah ke ¤": "Move to ¤",
+"Akuarium lama kekal.": "Your old aquarium stays.",
+"Semua dah kenyang.": "Everyone is full.",
+"Ikan (¤)": "Fish (¤)",
+"Akuarium sebelum": "Previous aquarium",
+"Akuarium seterusnya": "Next aquarium"
 };
