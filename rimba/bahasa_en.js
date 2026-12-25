@@ -718,6 +718,7 @@ export default {
 "menjulurkan leher": "stretching its neck",
 "meragut pucuk": "nibbling shoots",
 "mengunci cangkerang": "shutting its shell",
+", tong (¤)": ", bucket (¤)",
 "Bagi makan": "Feed",
 "Lapar": "Hungry",
 "Kenyang": "Full",
