@@ -1,15 +1,16 @@
 // Sampah yang tersangkut di mata kail. Paksi x = memanjang, y = atas, dasar di y = 0. t: tangan menatang (x, y) dalam meter
+import {$L} from './bahasa.js';
 import * as T from 'three';
 import {merge,rng,sm,clamp} from './world.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 export const SAMPAH={
- botol:{n:'Botol plastik',kg:.06,w:1,t:[[0,0]],f:'Plastik tak reput macam daun. Dia pecah jadi mikroplastik yang ikan telan.'},
- tin:{n:'Tin minuman',kg:.02,w:.9,t:[[0,0]],f:'Tin aluminium boleh dikitar semula. Kumpul, jangan campak.'},
- beg:{n:'Beg plastik',kg:.12,w:1,t:[[0,0]],f:'Dari sungai dia hanyut ke laut. Penyu boleh sangka ia obor-obor.'},
- selipar:{n:'Selipar sebelah',kg:.2,w:.8,t:[[-.02,0]],f:'Yang sebelah lagi entah di mana. Sampah darat pun akhirnya masuk sungai.'},
- foam:{n:'Bekas polistirena',kg:.03,w:.8,t:[[0,0]],f:'Bungkus nasi sekali guna. Bila pecah jadi butir halus, susah nak kutip semula.'},
- tali:{n:'Tali pancing lama',kg:.05,w:.6,t:[[0,0]],f:'Ini daripada kaki pancing sendiri. Bawa balik tali lama, sebab burung dan ikan boleh tersangkut.'},
- tayar:{n:'Tayar motosikal',kg:4.6,w:.35,t:[[-.11,.030],[.11,.030]],f:'Tayar buruk menakung air, tempat nyamuk Aedes membiak.'}};
+ botol:{n:$L('Botol plastik'),kg:.06,w:1,t:[[0,0]],f:$L('Plastik tak reput macam daun. Dia pecah jadi mikroplastik yang ikan telan.')},
+ tin:{n:$L('Tin minuman'),kg:.02,w:.9,t:[[0,0]],f:$L('Tin aluminium boleh dikitar semula. Kumpul, jangan campak.')},
+ beg:{n:$L('Beg plastik'),kg:.12,w:1,t:[[0,0]],f:$L('Dari sungai dia hanyut ke laut. Penyu boleh sangka ia obor-obor.')},
+ selipar:{n:$L('Selipar sebelah'),kg:.2,w:.8,t:[[-.02,0]],f:$L('Yang sebelah lagi entah di mana. Sampah darat pun akhirnya masuk sungai.')},
+ foam:{n:$L('Bekas polistirena'),kg:.03,w:.8,t:[[0,0]],f:$L('Bungkus nasi sekali guna. Bila pecah jadi butir halus, susah nak kutip semula.')},
+ tali:{n:$L('Tali pancing lama'),kg:.05,w:.6,t:[[0,0]],f:$L('Ini daripada kaki pancing sendiri. Bawa balik tali lama, sebab burung dan ikan boleh tersangkut.')},
+ tayar:{n:$L('Tayar motosikal'),kg:4.6,w:.35,t:[[-.11,.030],[.11,.030]],f:$L('Tayar buruk menakung air, tempat nyamuk Aedes membiak.')}};
 const kanvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
 const kotor=(x,w,h,n,r)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${r()<.5?'74,62,34':'50,66,34'},${.10+r()*.30})`;x.beginPath();x.ellipse(r()*w,r()*h,3+r()*w*.07,2+r()*h*.06,r()*3,0,7);x.fill()}};
 const gerak=(g,f)=>{const p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
