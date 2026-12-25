@@ -11,10 +11,10 @@ export const TANGKI=[
  {n:$L('Akuarium 4 kaki'),rm:320,s:[1.24,.56,.48],muat:6,cm:62,d:$L('Muat 6 ekor, sampai 62 cm.')},
  {n:$L('Kolam kaca dinding'),rm:1900,s:[2.0,.95,.95],muat:10,cm:135,d:$L('Muat 10 ekor, sampai 135 cm.')}];
 export const KAMERA=[
- {n:$L('Kamera lama ayah'),rm:0,lens:[35,100],mod:['auto'],q:.74,d:$L('Zum 100 mm, gambar agak pudar. Mod Auto saja.')},
- {n:$L('Kompak zum'),rm:250,lens:[35,100,200],mod:['auto','aksi','potret'],q:.88,d:$L('Zum sampai 200 mm. Mod Aksi dan Potret.')},
- {n:$L('DSLR terpakai'),rm:1400,lens:[35,100,200],mod:['auto','aksi','potret','kabur','manual'],q:1,d:$L('Gambar tajam dan bersih. Mod Kabur dan Manual.')},
- {n:'Mirrorless + tele 400',rm:6500,lens:[35,100,200,400],mod:['auto','aksi','potret','kabur','manual'],q:1.05,d:$L('Lens 400 mm untuk haiwan yang jauh.')}];
+ {n:$L('Kamera lama ayah'),rm:0,muat:4,lens:[35,100],mod:['auto'],q:.74,d:$L('Zum 100 mm, gambar agak pudar. Mod Auto saja.')},
+ {n:$L('Kompak zum'),rm:250,muat:6,lens:[35,100,200],mod:['auto','aksi','potret'],q:.88,d:$L('Zum sampai 200 mm. Mod Aksi dan Potret.')},
+ {n:$L('DSLR terpakai'),rm:1400,muat:8,lens:[35,100,200],mod:['auto','aksi','potret','kabur','manual'],q:1,d:$L('Gambar tajam dan bersih. Mod Kabur dan Manual.')},
+ {n:'Mirrorless + tele 400',rm:6500,muat:12,lens:[35,100,200,400],mod:['auto','aksi','potret','kabur','manual'],q:1.05,d:$L('Lens 400 mm untuk haiwan yang jauh.')}];
 const rbox=(w,h,d,r)=>{const s=new T.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-h/2);s.lineTo(a,-h/2);s.absarc(a,-b,r,-Math.PI/2,0);s.lineTo(w/2,b);s.absarc(a,b,r,0,Math.PI/2);s.lineTo(-a,h/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.lineTo(-w/2,-b);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);const k=Math.min(r*.5,d*.2),g=new T.ExtrudeGeometry(s,{depth:d-2*k,bevelThickness:k,bevelSize:k,bevelOffset:-k,bevelSegments:3,curveSegments:6});g.translate(0,0,-d/2+k);return g.index?g:(()=>{const n=g.attributes.position.count,I=new Uint32Array(n);for(let i=0;i<n;i++)I[i]=i;g.setIndex(new T.BufferAttribute(I,1));return g})()};
 const sil=(r0,r1,l,z,seg=32)=>{const g=new T.CylinderGeometry(r1,r0,l,seg);g.rotateX(Math.PI/2);g.translate(0,0,z+l/2);return g};
 export function kameraMesh(t){const G=new T.Group(),add=(g,o)=>{const m=new T.Mesh(g,new T.MeshStandardMaterial(o));m.castShadow=true;G.add(m);return m},bl={color:0x17181a,roughness:.62},kaca={color:0x0b1626,roughness:.04,metalness:.5,envMapIntensity:1.6};

@@ -28,11 +28,13 @@ export const height=(x,z)=>{const rz=riverZ(x),d=Math.abs(z-rz)/wide(x),far=z<rz
   if(far)h+=sm(24,80,d)*7; else h+=sm(30,64,d)*5; return h};
 export const deckY=z=>{const t=clamp((z-BR.z1)/(BR.z0-BR.z1)),u=t*2-1;return 1.12+.42*u*u};
 export const onBridge=(x,z)=>Math.abs(x-BR.x)<.62&&z<BR.z0+.3&&z>BR.z1-.3;
+// tinggi tanah yang betul-betul dilukis (jejaring segi tiga), boleh beza beberapa sentimeter daripada height()
+const GR={f:null};export const tanahY=(x,z)=>{const j=onJetty(x,z);if(j||onBridge(x,z)||!GR.f)return groundY(x,z);return GR.f(x,z)};
 export const groundY=(x,z)=>{const j=onJetty(x,z);return j?Math.max(height(x,z),j.y):gY0(x,z)};
 const gY0=(x,z)=>onBridge(x,z)?Math.max(height(x,z),deckY(z)):height(x,z);
 
 // ---- cahaya & kabus dikongsi semua bahan
-export const U={uT:{value:0},uSun:{value:new T.Vector3()},uSunC:{value:new T.Color()},uFogC:{value:new T.Color()},uFog:{value:new T.Vector4()},uMask:{value:0},uWet:{value:0},uClip:{value:0},uKt:{value:.4}};
+export const U={uT:{value:0},uSun:{value:new T.Vector3()},uSunC:{value:new T.Color()},uFogC:{value:new T.Color()},uFog:{value:new T.Vector4()},uMask:{value:0},uWet:{value:0},uClip:{value:0},uKt:{value:.4},uPa:{value:new T.Vector3()},uPb:{value:new T.Vector3()},uPr:{value:0}};
 export const MIST=`uniform float uT,uMask,uWet,uClip;uniform vec3 uSun,uSunC,uFogC;uniform vec4 uFog;
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1)),f.x),f.y),f.z);}
@@ -41,6 +43,7 @@ vec3 mist(vec3 c,vec3 wp,vec3 cam){vec3 r=wp-cam;float d=length(r);vec3 v=r/max(
  float wisp=.55+.9*n3(vec3(wp.x*.09+uT*.06,wp.y*.22-uT*.02,wp.z*.09));
  float a=1.-exp(-(uFog.x*hI*wisp+uFog.z)*max(d-9.,0.));
  float m=max(dot(v,uSun),0.);vec3 f=uFogC+uSunC*(.055*pow(m,3.)+.17*pow(m,12.));return mix(c,f,a);}`;
+// uPa, uPb, uPr: ruang antara kamera dan ikan yang dipamerkan. Tumbuhan di dalamnya tak dilukis
 export function patch(m,o={}){ // kabus + topeng skor + goyang angin + daun tembus cahaya
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uT;'+(o.ground?'attribute vec3 aZ;varying vec3 vZ;':'')).replace('#include <project_vertex>',`
@@ -61,6 +64,7 @@ export function patch(m,o={}){ // kabus + topeng skor + goyang angin + daun temb
     if(o.ground)f=f.replace('#include <color_fragment>','#include <color_fragment>\nfloat mu=smoothstep(.75,.1,vWP.y+.35*n3(vWP*1.3));float mo=smoothstep(.55,.75,n3(vWP*.55));diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*n3(vWP*.3)),vec3(.05,.085,.02),mo*.55);float gr=n3(vWP*9.)*.5+n3(vWP*31.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.078,.048)*(.55+.8*gr),vZ.x*(.55+.35*n3(vWP*2.2)));float sa=vZ.y;vec3 sand=mix(vec3(.36,.255,.145),vec3(.165,.112,.062),smoothstep(.45,.08,vWP.y))*(.72+.5*gr);diffuseColor.rgb=mix(diffuseColor.rgb,sand,sa);float md=vZ.z*smoothstep(.2,.7,n3(vWP*.9)+vZ.z*.5);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.175,.105),vec3(.12,.085,.055),smoothstep(.45,.7,n3(vWP*1.6)))*(.6+.6*gr),md);mu*=1.-sa*.9;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.042,.028),mu*.85);')
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(1.-.88*max(max(sa,md),vZ.x*.55));'))
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95-.35*uWet,.32,mu);roughnessFactor=mix(roughnessFactor,mix(.8,.24,smoothstep(.5,.72,n3(vWP*1.6))),md);roughnessFactor=mix(roughnessFactor,.28,sa*smoothstep(.3,.05,vWP.y));');
+    if(o.leaf||o.moss)f=f.replace('#include <common>','#include <common>\nuniform vec3 uPa,uPb;uniform float uPr;').replace('void main() {','void main() {if(uPr>0.){vec3 pa=uPb-uPa,pw=vWP-uPa;float pt=dot(pw,pa)/dot(pa,pa);if(pt<.90&&length(pw-pa*pt)<.12+uPr*pt)discard;}');
     f=f.replace('#include <tonemapping_fragment>',`if(uClip>.5&&vWP.y<-.03)discard;gl_FragColor.rgb=mist(gl_FragColor.rgb,vWP,cameraPosition);
       if(uMask>.5)gl_FragColor=vec4(${o.bird||'vec3(0.)'},1.);`);
     s.fragmentShader=f};
@@ -89,6 +93,7 @@ export function buildWorld(scene,tex,q){
   // --- tanah
   const GW=q.lo?240:336,GH=q.lo?150:214,G=new T.PlaneGeometry(240,150,GW,GH);G.rotateX(-Math.PI/2);G.translate(25,0,-18);const p=G.attributes.position;
   for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)));G.computeVertexNormals();{const Z=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),f=z<riverZ(x);Z[i*3]=1-sm(.5,1.35,trailD(x,z));Z[i*3+1]=f?sm(.14,.5,gs(x,z,40,-33.6,34,16))*.85:sm(.18,.5,gs(x,z,-37,-9,75,60));Z[i*3+2]=sm(.22,.6,gs(x,z,8,-40,26,26))}G.setAttribute('aZ',new T.BufferAttribute(Z,3))}const uv=G.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/2.6,p.getZ(i)/2.6);
+  GR.f=(x,z)=>{const u=(x+95)/240*GW,v=(z+93)/150*GH,i=clamp(Math.floor(u),0,GW-1),j=clamp(Math.floor(v),0,GH-1),a=u-i,b=v-j,Y=(i,j)=>p.getY(j*(GW+1)+i),d=Y(i+1,j),e=Y(i,j+1);if(a+b<1){const o=Y(i,j);return o+(d-o)*a+(e-o)*b}const c=Y(i+1,j+1);return c+(e-c)*(1-a)+(d-c)*(1-b)};
   const gmat=patch(new T.MeshStandardMaterial({map:tex.tanah,normalMap:tex.tanah_n,roughness:.95,normalScale:new T.Vector2(1.2,1.2)}),{ground:1});
   {const NX=6,NZ=3,I=G.index.array;for(let a=0;a<NX;a++)for(let b=0;b<NZ;b++){const x0=Math.round(a*GW/NX),x1=Math.round((a+1)*GW/NX),y0=Math.round(b*GH/NZ),y1=Math.round((b+1)*GH/NZ),L=[];for(let y=y0;y<y1;y++)for(let i=(y*GW+x0)*6;i<(y*GW+x1)*6;i++)L.push(I[i]);const g=new T.BufferGeometry();for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.setIndex(L);const w=240/NX,h=150/NZ,cx=-95+w*(a+.5),cz=-93+h*(b+.5);g.boundingSphere=new T.Sphere(V(cx,3,cz),Math.hypot(w,h)/2+9);const gm=new T.Mesh(g,gmat);gm.receiveShadow=true;scene.add(gm)}}
   // --- pokok bertenggek (dibuat dengan tangan supaya angle jadi)
@@ -153,23 +158,23 @@ export function buildWorld(scene,tex,q){
     for(let i=0;i<=6;i++)logs.push({x:-7.4+5.8*i/6,z:-4+.8*Math.sin(i/6*Math.PI),r:.34,top:.62});
     extras();
     const lodW=[];{const B=new Map();for(const g of wood){const p=g.attributes.position,k=Math.floor(p.getX(0)/26)+','+Math.floor(p.getZ(0)/26);(B.get(k)||B.set(k,[]).get(k)).push(g)}for(const L of B.values()){const W=new T.Mesh(merge(L),bark);W.castShadow=W.receiveShadow=true;scene.add(W);W.geometry.computeBoundingSphere();const c=W.geometry.boundingSphere.center;lodW.push({m:W,x:c.x,z:c.z,d:q.lo?98:104})}}
-    const lod=lodW,place=(g,mat,L,put,far)=>{const B=new Map();for(const a of L){const k=Math.floor(a[0]/(far?15:26))+','+Math.floor(a[2]/(far?15:26));(B.get(k)||B.set(k,[]).get(k)).push(a)}for(const l of B.values()){const m=new T.InstancedMesh(g,mat,l.length);l.forEach((a,i)=>put(m,a,i));m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);const hx=m.boundingSphere.center.x;if(!far)lod.push({m,x:hx,z:m.boundingSphere.center.z,d:q.lo?98:104});if(far)lod.push({m,x:m.boundingSphere.center.x,z:m.boundingSphere.center.z,d:far})}};
+    const veg=[];const lod=lodW,place=(g,mat,L,put,far,rj)=>{const B=new Map();for(const a of L){const k=Math.floor(a[0]/(far?15:26))+','+Math.floor(a[2]/(far?15:26));(B.get(k)||B.set(k,[]).get(k)).push(a)}for(const l of B.values()){const m=new T.InstancedMesh(g,mat,l.length);l.forEach((a,i)=>{const s=put(m,a,i),k=s*(rj?.52:.62);if(a[1]-k<9)veg.push({m,i,x:a[0],y:a[1]+s*(rj?.42:.30),z:a[2],r:k,s,b:!!rj})});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);const hx=m.boundingSphere.center.x;if(!far)lod.push({m,x:hx,z:m.boundingSphere.center.z,d:q.lo?98:104});if(far)lod.push({m,x:m.boundingSphere.center.x,z:m.boundingSphere.center.z,d:far})}};
     // geometri dahan-daun: 3 kad bersilang, sedikit melengkung
     const card=(u0,v0,w,h,us,vs)=>{const g=new T.PlaneGeometry(1,1,2,2);g.translate(0,.42,0);const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,-.28*(P.getX(i)**2+.5*(P.getY(i)-.3)**2));const Q=g.attributes.uv;for(let i=0;i<Q.count;i++)Q.setXY(i,u0+Q.getX(i)*us,v0+Q.getY(i)*vs);return g};
     const by=[[],[],[]];for(const s of sprays)by[s[4]].push(s);const M=new T.Matrix4(),Qt=new T.Quaternion(),E=new T.Euler(),S=V(0,0,0),Cc=new T.Color();
     by.forEach((L,k)=>{const gs=[];for(let i=0;i<3;i++){const g=card((k%2)*.5,k<2?.5:0,1,1,.5,.5);g.rotateX(i?.75:.1);g.rotateY(i*2.1);gs.push(g)}const g=merge(gs);g.deleteAttribute('color');
       // normal "bebola" supaya rimbunan nampak berisi
       const P=g.attributes.position,Nn=g.attributes.normal;for(let i=0;i<P.count;i++){S.set(P.getX(i)*1.1,P.getY(i)-.05,P.getZ(i)*1.1).normalize();Nn.setXYZ(i,lerp(Nn.getX(i),S.x,.6),lerp(Nn.getY(i),S.y,.6),lerp(Nn.getZ(i),S.z,.6))}
-      place(g,daun,L,(m,s,i)=>{const dx=s[0]-s[5],dy=s[1]-s[6],dz=s[2]-s[7];E.set(rr(-.5,.5)+clamp(dz*.25,-.8,.8),R()*6.28,rr(-.5,.5)-clamp(dx*.25,-.8,.8));Qt.setFromEuler(E);M.compose(S.set(s[0],s[1],s[2]),Qt,V(s[3],s[3],s[3]));m.setMatrixAt(i,M);const v=rr(.62,1.15);m.setColorAt(i,Cc.setRGB(v*rr(.85,1.2),v,v*rr(.7,1)))})});
+      place(g,daun,L,(m,s,i)=>{const dx=s[0]-s[5],dy=s[1]-s[6],dz=s[2]-s[7];E.set(rr(-.5,.5)+clamp(dz*.25,-.8,.8),R()*6.28,rr(-.5,.5)-clamp(dx*.25,-.8,.8));Qt.setFromEuler(E);M.compose(S.set(s[0],s[1],s[2]),Qt,V(s[3],s[3],s[3]));m.setMatrixAt(i,M);const v=rr(.62,1.15);m.setColorAt(i,Cc.setRGB(v*rr(.85,1.2),v,v*rr(.7,1)));return s[3]})});
     // pakis, palma, halia di lantai
     const plant=(mat,cell,n,cnt,size,rad,pos,tilt)=>{const gs=[];for(let i=0;i<n;i++){const g=new T.PlaneGeometry(cell[4],1,2,7);g.translate(0,.5,0);const P=g.attributes.position;for(let j=0;j<P.count;j++){const t=P.getY(j),b=tilt*t;P.setXYZ(j,P.getX(j),Math.sin(1.25-b)*t*.95-.04*P.getX(j)**2,Math.cos(1.25-b)*t+Math.abs(P.getX(j))*-.12)}const Q=g.attributes.uv;for(let j=0;j<Q.count;j++)Q.setXY(j,cell[0]+Q.getX(j)*cell[2],cell[1]+Q.getY(j)*cell[3]);g.rotateY(i/n*6.283+.3*Math.sin(i*5));{const I=g.index.array;for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}g.computeVertexNormals()}gs.push(g)}
       const g=merge(gs);g.deleteAttribute('color');const Nn=g.attributes.normal;
-      const L=[];let k=0;while(L.length<cnt&&k++<cnt*12){const a=pos();if(a)L.push(a)}place(g,mat,L,(m,a,i)=>{E.set(rr(-.12,.12),R()*6.28,rr(-.12,.12));Qt.setFromEuler(E);const s=rr(size[0],size[1])*(a[3]||1);M.compose(S.set(a[0],a[1],a[2]),Qt,V(s,s,s));m.setMatrixAt(i,M);const v=rr(.6,1.15);m.setColorAt(i,Cc.setRGB(v,v,v*.9))},size[1]>1.5?62:38)};
+      const L=[];let k=0;while(L.length<cnt&&k++<cnt*12){const a=pos();if(a)L.push(a)}place(g,mat,L,(m,a,i)=>{E.set(rr(-.12,.12),R()*6.28,rr(-.12,.12));Qt.setFromEuler(E);const s=rr(size[0],size[1])*(a[3]||1);M.compose(S.set(a[0],a[1],a[2]),Qt,V(s,s,s));m.setMatrixAt(i,M);const v=rr(.6,1.15);m.setColorAt(i,Cc.setRGB(v,v,v*.9));return s},size[1]>1.5?62:38,1)};
     const floor=(lo,hi,o)=>()=>{const x=rr(-52,132),far=R()<.45,z=far?riverZ(x)-rr(9.3,x>50?26:42):rr(riverZ(x)+8.5,x>50?riverZ(x)+30:38),y=height(x,z);if(y<lo||y>hi||open(x,z,o?.6:-.5))return;if(!o&&!far&&z<-3&&x>-5&&x<8&&R()<.6)return;if(o&&!far&&(vsight(x,z)||Math.hypot(x+17,z-3)<8))return;if(!o&&Math.hypot(x+1,z-1)<2.4)return;return[x,y-.03,z]};
     plant(pakis,[0,0,.5,1,.46],8,q.lo?760:1500,[.45,1.15],1,floor(.22,9,0),1.15);
     plant(pakis,[.5,0,.5,1,.34],9,q.lo?74:134,[1.8,3.4],1,floor(.5,9,1),1.5);
     plant(daun,[.5,0,.5,.5,1],3,q.lo?660:1200,[.35,.8],1,floor(.2,6,0),.5);
-    return {trunks,perches,kf,mk,lod,bush,logs}}
+    return {trunks,perches,kf,mk,lod,bush,logs,veg}}
 
   function hulu(){const okT=(x,z,g)=>trunks.every(t=>Math.hypot(t.x-x,t.z-z)>g),lapang=(x,z,k=0)=>trailD(x,z)<1.5+k||JT.some(j=>Math.abs(x-j.x)<2.6+k&&z<j.z0+3.4+k&&z>j.z1-2)||Math.hypot(x-57,z-riverZ(57)-11.6)<3+k||Math.hypot(x-120,z-riverZ(120)-11.6)<3.4+k;
     let c=0,tr=0;const want=q.lo?44:66;while(c<want&&tr++<3000){const x=rr(60,138),far=R()<.52,z=riverZ(x)+(far?-1:1)*rr(11.8,far?36:30)*wide(x);if(lapang(x,z,.5)||!okT(x,z,far?2.8:4))continue;const r=rr(.15,.44)*(R()<.12?1.6:1),h=rr(17,28);trunk(x,z,r,h,rr(-1.4,1.4),rr(-1.4,1.4),r>.4?1.3:.35);c++;const y0=height(x,z),n=q.lo?18:28,cr=rr(2.6,4.6),cy=y0+h*rr(.72,.95);for(let i=0;i<n;i++){const a=R()*6.28,e=Math.acos(rr(-.4,1)),k=cr*Math.cbrt(R());addSpray(x+Math.cos(a)*Math.sin(e)*k*1.25,cy+Math.cos(e)*k*.8,z+Math.sin(a)*Math.sin(e)*k*1.25,rr(1.6,2.7),R()<.5?0:2,x,cy-1.5,z)}
