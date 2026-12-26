@@ -10,7 +10,7 @@ export const JENIS={badak:{t:1.0,c:1.06,a:.99,ks:'tanam'},sepit:{t:.99,c:1.0,a:1
 export const PATAH={tanam:'cungkil',cungkil:'kepit',kepit:'tanam'};
 // otot berkadar luas keratan (panjang kuasa dua), tapi berat berkadar kuasa tiga: jadi besar kuat, cuma kelebihan dia mengecil
 export const skala=mm=>Math.pow(clamp(mm,30,115)/62,.10);
-export const kuasa=b=>{const j=JENIS[b.k],s=b.rata?1:skala(b.mm),x=1+.01*Math.min(10,b.lt||0),m=k=>1+.01*Math.min(8,b[k]||0);return{t:j.t*s*b.t*x*m('mt'),c:j.c*Math.pow(s,.8)*b.c*x*m('mc'),a:j.a*s*b.a*x*m('ma')}};
+export const kuasa=b=>{const j=JENIS[b.k],s=b.rata?1:skala(b.mm),x=1+.01*Math.min(10,b.lt||0),m=k=>1+.01*(Math.min(8,b['m'+k]||0)+Math.min(4,b.dk?.[k]||0));return{t:j.t*s*b.t*x*m('t'),c:j.c*Math.pow(s,.8)*b.c*x*m('c'),a:j.a*s*b.a*x*m('a')}};
 export const nilai=b=>{const q=kuasa(b);return Math.round((q.t+q.c+q.a)/3*100)};
 export const TEPAT=.072,NGAM=.145,RENTAK=4,LETIH=.36; // tetingkap masa (saat), tepat berturut untuk semangat, paras cengkaman yang boleh diangkat
 const TL=52;                                          // had masa satu pusingan

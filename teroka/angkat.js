@@ -27,11 +27,11 @@ export class KameraNaik{
     if(s.l){this.gL=pegang(silinder(s.l[0]),{r:s.l[0],serong:.55,tapak:.45,had:[1.0,1.1,.8]});this.WL=new T.Matrix4().makeBasis(V(-1,0,0),V(0,1,0),V(0,0,-1)).setPosition(0,0,-s.l[1])}
     else{this.gL=pegang(fR,{r:gw/2,b:gw/2,serong:.30,naik:.002,had:[1.3,1.35,.9],rap:.0016});this.WL=new T.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)).setPosition(gx,gy,-gz)}
     this.R.pose(this.gR.h);this.L.pose(this.gL.h);this.my=s.m}
-  naik(){this.siap();if(this.mau)return;this.st='naik';this.lapik=0}
+  naik(){this.siap();if(this.mau)return;this.l3=0;this.st='naik';this.lapik=0}
   turun(){if(!this.st||this.st==='turun')return;this.st='turun'}
   kosong(){this.st='';this.u=0;this.g.visible=false;this.gelap(0)}
   // tunggu: pandangan orang ketiga belum balik ke mata sendiri
-  tik(dt,cam,tunggu){if(!this.st||this.st==='mata')return;if(this.st==='naik'){if(!tunggu)this.u=cl(this.u+dt/.50);if(this.u>=1){this.st='mata';this.g.visible=false;this.gelap(1);this.cb('mata');return}}else{this.u=cl(this.u-dt/.40);if(this.u<=0){this.kosong();this.cb('simpan');return}}
+  tik(dt,cam,tunggu){if(!this.st||this.st==='mata')return;if(this.st==='naik'){this.u=cl(this.u+dt/(this.l3?.78:.50));if(tunggu){this.l3=1;this.u=Math.min(this.u,.92)}if(this.u>=1){this.st='mata';this.g.visible=false;this.gelap(1);this.cb('mata');return}}else{this.u=cl(this.u-dt/.40);if(this.u<=0){this.kosong();this.cb('simpan');return}}
     const u=this.st==='naik'?this.u*(1.55-.55*this.u)*1:this.u,[x,y,z,a,b]=laluan(cl(u)),e=this.my*sm(.5,1,u);this.gelap(sm(.90,1,u));this.g.visible=u>.02;cam.near=.03;cam.updateProjectionMatrix();
     const C=cam.matrixWorld,B=new T.Matrix4().compose(V(x,y-e,z),new T.Quaternion().setFromEuler(new T.Euler(a,0,b,'YXZ')),V(1,1,1)).premultiply(C);this.k.matrix.copy(B);this.k.matrixWorldNeedsUpdate=true;
     // lengan: siku rapat ke badan, turun ke bawah

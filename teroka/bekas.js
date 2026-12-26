@@ -20,7 +20,7 @@ export function isiBekas(g,i,f,lo){const B=bahan(),R=rng(31+i*7),add=(q,m,s=1)=>
   // dinding belakang dari kulit kayu, sedikit tak rata
   {const q=new T.PlaneGeometry(.372,.192,lo?14:26,lo?8:14),p=q.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k);p.setZ(k,.004*Math.sin(x*48+i*2)*Math.sin(y*31+i)+.003*Math.sin(x*120+y*70))}q.computeVertexNormals();const o=add(q,B.belakang,0);o.position.set(0,.140,-.1035);if(i%2)o.scale.x=1}
   // permukaan tanah
-  const gy=(x,z)=>.0555+.0055*Math.sin(x*23+i*1.7)*Math.cos(z*29+i)+.004*Math.sin(x*61+z*47)+.012*sm(-.02,-.10,z);
+  const gy=g.userData.gy=(x,z)=>.0555+.0055*Math.sin(x*23+i*1.7)*Math.cos(z*29+i)+.004*Math.sin(x*61+z*47)+.012*sm(-.02,-.10,z);
   {const q=new T.PlaneGeometry(.366,.211,lo?30:52,lo?18:30).rotateX(-Math.PI/2),p=q.attributes.position,u=q.attributes.uv;for(let k=0;k<p.count;k++){p.setY(k,gy(p.getX(k),p.getZ(k))+(R()-.5)*.0022);u.setXY(k,p.getX(k)*4.4+i*.3,p.getZ(k)*4.4)}q.computeVertexNormals();add(q,B.tanah)}
   // dahan: mengecil ke hujung, ada bonjol dan ranting patah
   const cv=new T.CatmullRomCurve3([V(-.172*f,.060,.030),V(-.10*f,.075,.024),V(0,.084,.016),V(.09*f,.090,.008),V(.168*f,.112,-.008)]),r0=u=>RL*(1.10-.22*u+.05*Math.sin(u*31)+.035*Math.sin(u*57));
