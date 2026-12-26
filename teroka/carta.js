@@ -29,6 +29,7 @@ export class UrusCarta{
   async ambil(k){const w=this.w[k]=this.w[k]||{};if(!adaAwan()||w.jln||Date.now()-(w.t||0)<45e3)return;w.jln=1;try{const L=await panggil('carta',{p_jenis:k||null,p_id:this.c.m?this.c.id:null,p_had:HADP});w.L=(L||[]).map(b=>({id:String(b.id),n:nama(b.nama)||'?',k:b.jenis,g:gram(b.jenis,b.gram),no:+b.no})).filter(b=>b.g);w.no=w.L.find(b=>b.id===this.c.id)?.no||0;w.t=Date.now();w.x=0}catch{w.x=1;w.t=Date.now()-3e4}w.jln=0;if(this.bk&&this.k===k&&!this.md)this.lukis();if(!k)this.papan()}
   // pulangkan false hanya bila memang gagal. Pelayan terima sekali setiap dua saat, jadi cuba sekali lagi selepas itu
   async hantar(){const c=this.c,r=this.rekod(),sg=JSON.stringify([this.S.nm,r]);if(!adaAwan()||!c.m||this.hj||c.sg===sg||!Object.keys(r).length)return true;this.hj=1;let ok=false;for(let i=0;i<2&&!ok&&c.m;i++){if(i)await new Promise(q=>setTimeout(q,2600));try{await panggil('hantar_rekod',{p_id:c.id,p_kunci:c.kn,p_nama:this.S.nm,p_rekod:r});ok=true}catch{}}this.hj=0;if(ok){c.sg=sg;this.save();for(const k in this.w)this.w[k].t=0;this.ambil(this.bk?this.k:'')}return ok}
+  async padam(){await panggil('buang_rekod',{p_id:this.c.id,p_kunci:this.c.kn});this.c.m=0;this.c.sg='';this.w={};this.save()}
   // ---- skrin
   buka(k=''){this.k=k;this.md='';this.sheet('crt');this.bk=true;this.lukis();this.ambil(k);this.hantar()}
   tutup(){this.bk=false}

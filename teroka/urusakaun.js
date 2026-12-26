@@ -1,0 +1,31 @@
+// Skrin akaun: bahagian "Simpan progress" dalam tetapan, dan kad pilih bila dua progress berbeza
+import {$L,BI} from './bahasa.js';
+import {ik,svg} from './ikon.js';
+import {Akaun,adaLogin,dalamApp,ringkas} from './akaun.js';
+const lepas=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?$L('sekejap tadi'):m<60?$L`${m} minit lepas`:m<1440?$L`${Math.floor(m/60)} jam lepas`:$L`${Math.floor(m/1440)} hari lepas`};
+export class UrusAkaun{
+  // S, $, el, snd, notis, kunci, sedia, muat, simpan, lukisTetap() (lukis semula tetapan jika terbuka), bukaTetap(), padamCarta()
+  constructor(o){Object.assign(this,o);this.ada=adaLogin();if(!this.ada)return;this.A=new Akaun({S:this.S,kunci:this.kunci,sedia:this.sedia,simpan:this.simpan,muat:()=>this.muat($L('Memuatkan progress…')),cb:{ubah:()=>this.ubah(),konflik:r=>this.kad(r)}});}
+  async mula(){if(!this.ada)return;const A=this.A;await A.terima;if(A.kata==='masuk')this.notis($L('Log masuk berjaya. Progress kau sekarang disimpan di server.'));else if(A.kata==='gagal')this.notis($L('Log masuk tak berjaya. Cuba sekali lagi.'),()=>this.bukaTetap());else if(A.kata==='tiada')this.notis($L('Tiada internet. Cuba log masuk sekali lagi nanti.'),()=>this.bukaTetap());await A.mula()}
+  ubahS(){this.A?.ubahS()}
+  ubah(){const k=this.A.st+this.A.masuk;if(k!==this.kk||this.A.st==='siap'){this.kk=k;this.lukisTetap()}if(this.A.st==='tamat'&&!this.tm){this.tm=1;this.notis($L('Log masuk dah tamat. Log masuk semula untuk terus simpan.'),()=>this.bukaTetap())}}
+  // ajak sekali sahaja, selepas pemain ada sesuatu yang rugi kalau hilang
+  ajak(){const S=this.S;if(!this.ada||this.A.masuk||S.st.ajk||(S.st.pg||0)+(S.st.hb||0)+Object.keys(S.ik).length<3)return false;S.st.ajk=1;this.simpan();this.notis($L('Progress kau hanya ada dalam peranti ni. Log masuk supaya tak hilang.'),()=>this.bukaTetap());return true}
+  async pergi(b){b.disabled=true;try{await this.A.pergi()}catch{b.disabled=false;this.notis($L('Log masuk tak berjaya. Cuba sekali lagi.'))}}
+  // ---- dalam tetapan
+  bahagian(){const{el,A}=this,k=el('section','akn');if(!this.ada)return null;const h=el('div','akh'),t=el('div','akt'),z=el('div','bs');h.innerHTML=svg(A.masuk?'awanok':'awan');h.append(t);k.append(h,z);
+    if(!A.masuk){t.append(el('b','',$L('Simpan progress')));
+      if(dalamApp()){t.append(el('span','',$L('Log masuk Google tak boleh dibuat dalam browser app lain. Buka Teroka dalam Chrome atau Safari dulu.')));if(/Android/i.test(navigator.userAgent)){const b=el('button','ut',$L('Buka dalam Chrome'));b.onclick=()=>location.assign(`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`);z.append(b)}}
+      else{t.append(el('span','',A.st==='masuk'?$L('Sedang log masuk…'):A.st==='tamat'?$L('Log masuk dah tamat. Progress dalam peranti ni masih selamat.'):$L('Log masuk supaya progress tak hilang bila tukar phone, dan sama di phone dengan laptop.')));const b=el('button','ut',$L('Log masuk dengan Google'));b.disabled=A.st==='masuk';b.onclick=()=>this.pergi(b);z.append(b)}}
+    else{const m=A.meta,st={hantar:$L('Menyimpan…'),tiada:$L('Tiada internet. Akan disimpan bila sambung semula.'),ralat:$L('Server tak menjawab. Akan dicuba lagi.'),pilih:$L('Ada dua progress. Pilih satu dulu.')}[A.st]||(m?.v?$L`Disimpan ${lepas(m.t)}`:$L('Menyimpan…'));t.append(el('b','',A.s.em||$L('Dah log masuk')),el('span','',st));
+      if(A.st==='pilih'){const b=el('button','ut',$L('Pilih'));b.onclick=()=>this.kad(A.kf);z.append(b)}
+      const k1=el('button','',$L('Log keluar'));k1.onclick=async()=>{k1.disabled=true;await A.keluar();this.lukisTetap()};z.append(k1);
+      const p=el('button','bhy',this.pd?$L('Padam terus?'):$L('Padam akaun'));p.onclick=async()=>{if(!this.pd){this.pd=1;clearTimeout(this.pt);this.pt=setTimeout(()=>{this.pd=0;this.lukisTetap()},6000);return this.lukisTetap()}clearTimeout(this.pt);this.pd=0;p.disabled=true;try{await A.padam();await this.padamCarta?.();this.notis($L('Akaun dah dipadam dari server. Progress dalam peranti ni kekal.'))}catch{this.notis($L('Akaun belum dipadam. Semak internet dan cuba lagi.'))}this.lukisTetap()};z.append(p);if(this.pd)t.append(el('span','',$L('Akaun, progress di server dan rekod carta kau akan hilang. Ini tak boleh diundur.')))}
+    const q=A.salinan;if(q){const r=ringkas(q.d),b=el('button','',this.pl?$L('Tukar sekarang?'):$L('Guna salinan lama'));b.onclick=()=>{if(!this.pl){this.pl=1;clearTimeout(this.plt);this.plt=setTimeout(()=>{this.pl=0;this.lukisTetap()},6000);return this.lukisTetap()}A.pulih()};z.append(b);t.append(el('span','akl',$L`Salinan lama: ${r.ikan} ikan ditangkap, ${r.lencana} lencana, RM ${r.rm}. Disimpan ${lepas(q.t)}.`))}
+    const pv=el('a','akp_',$L('Privasi'));pv.href='privasi.html'+(BI?'#en':'');pv.target='_blank';pv.rel='noopener';z.append(pv);return k}
+  // ---- dua progress
+  kad(r){const{$,el,A}=this,W=$('akp');if(!r)return;const l=ringkas(this.S),d=r.data&&ringkas(r.data),B=el('div','akd'),b1=[];
+    const satu=(n,s,x,k)=>{const c=el('div','akc'),dl=el('dl');c.append(el('b','',n),el('span','',s));if(x)for(const[a,v]of[[$L('Duit'),'RM '+x.rm],[$L('Ikan ditangkap'),x.ikan],[$L('Gambar'),x.gambar],[$L('Kumbang'),x.kumbang],[$L('Lencana'),x.lencana]])dl.append(el('dt','',a),el('dd','',v));else dl.append(el('dt','',$L('Belum ada apa-apa')));c.append(dl);const b=el('button','ut',$L('Guna yang ni'));b1.push(b);b.onclick=async()=>{for(const q of b1)q.disabled=true;this.snd.tone(660,.10,.05);if(await A.pilih(k)){W.hidden=true;if(k==='sini')this.notis($L('Progress dalam peranti ni disimpan ke akaun kau.'))}else{this.notis(A.kf?$L('Tak dapat simpan. Semak internet dan cuba lagi.'):'');if(A.kf)this.kad(A.kf)}};c.append(b);return c};
+    B.append(satu($L('Dalam peranti ni'),$L('Yang kau sedang main'),l,'sini'),satu($L('Dalam akaun kau'),r.kemas?(r.peranti==='laptop'?$L`Dari laptop, ${lepas(new Date(r.kemas))}`:$L`Dari phone, ${lepas(new Date(r.kemas))}`):$L('Mula dari kosong'),d||null,'akaun'));
+    W.replaceChildren(el('h2','',r.data?$L('Ada dua progress yang berbeza'):$L('Akaun ni belum ada progress')),el('p','',r.data?$L('Pilih satu untuk diteruskan. Yang satu lagi disimpan sebagai salinan dalam tetapan.'):$L('Progress dalam peranti ni daripada akaun lain. Nak guna juga, atau mula baru?')),B);W.hidden=false}
+}
