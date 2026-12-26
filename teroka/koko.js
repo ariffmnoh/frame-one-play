@@ -94,6 +94,8 @@ export class Koko extends Anjing{
   // ---- masuk hutan, keluar, dan panggilan
   mula(){const a=this.a;this.lp.copy(this.o.pl.pos);this.vp.set(0,0,0);this.cdC=9;this.cdB=16;this.cdN=12;this.nC=this.nB=0;this.uk=0;this.cw=null;this.bw_=null;this.gigit=0;this.ln=null;this.main_=0;const L=[[2.6,1.0],[2.2,-1.1],[1.4,1.2],[-1.4,.6],[-2,0]];let p=null;for(const[f,r]of L){const c=this.relP(f,r);if(this.ok(c.x,c.z)){p=c;break}}p=p||this.o.pl.pos.clone();this.letak(p.x,p.z,this.o.pl.yaw+Math.PI+.4);this.bk_=p.clone();a.pose='diri';a.u=1;a.terbang=0;a.lt=0;a.g.visible=true;this.ada=1;a.lihat=null;this.ekK=.8;this.jalankan(this.ikut(),'ikut');this.o.cb('mula')}
   segarHalangan(){this.pt=new Petak(this.o.trunks)}
+  // tapak kolam mula digali: dia bangun dan berjalan ke luar tali, dekat dengan pemain
+  keluarKolam(tepi){const a=this.a,P=this.o.pl.pos;if(this.kk_>performance.now()||tepi(a.pos.x,a.pos.z)>.35)return;this.kk_=performance.now()+4000;let B=null,m=1e9;for(let i=0;i<24;i++){const h=i/24*Math.PI*2,r=1.5+(i%3)*.5,p=V(P.x+Math.sin(h)*r,0,P.z+Math.cos(h)*r),e=tepi(p.x,p.z);if(e<.7||!this.ok(p.x,p.z))continue;const d=Math.hypot(p.x-a.pos.x,p.z-a.pos.z);if(d<m){m=d;B=p}}if(!B)return;const me=this;this.lepasBelalang();a.tunduk=1;this.jalankan((function*(){yield*me.bangun();a.lihat=null;yield*me.ke(B,1.7,{had:5});yield*me.ikut()})(),'ikut')}
   // naik perahu bersama pemain: tempat baru, tapi had gali dan tangkap satu perjalanan kekal
   pindah(){const a=[this.nC,this.nB,this.cdC,this.cdB];this.mula();[this.nC,this.nB,this.cdC,this.cdB]=a}
   tamat(){this.ada=0;this.lepasBelalang();this.cw=null;this.a.g.visible=this.by.visible=this.bola.m.visible=false;this.sk=null}
