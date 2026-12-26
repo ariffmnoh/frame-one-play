@@ -1,4 +1,5 @@
 // Semua bunyi disintesis: serangga, air, angin, tapak kaki, kepak, laungan
+const TW=Math.PI*2;
 export class Sound{
   constructor(){this.on=true}
   start(w){if(this.c)return;const C=this.c=new(window.AudioContext||window.webkitAudioContext)(),m=this.m=C.createGain();m.gain.value=.8;const cp=C.createDynamicsCompressor();m.connect(cp).connect(C.destination);const am=this.am=C.createGain();am.connect(m);
@@ -41,6 +42,8 @@ export class Sound{
   dengkur(v){if(!this.c||v<=0&&!this.gl_?.dengkur)return;const g=this.gelung('dengkur',2.6,(d,r,n)=>{let y=0,z=0,u=0;const T1=1.42,T2=1.10;for(let i=0;i<n;i++){const t=i/r,ex=t<T1,q=ex?t/T1:(t-T1-.04)/(T2),f=ex?22:23.2,e=q<0||q>1?0:Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,q))),.45)*(ex?1:.72);u+=f/r;const p=u%1,im=Math.exp(-p*9)*(Math.random()*2-1)*.9+Math.exp(-p*22)*1.1;y+=(im-y)*.055;z+=(y-z)*.09;d[i]=(z*1.5+(y-z)*.55)*e}});g?.a.gain.setTargetAtTime(v*.42,this.c.currentTime,.35)}
   // nafas anjing yang mengah
   mengah(v){if(!this.c||v<=0&&!this.gl_?.mengah)return;const g=this.gelung('mengah',2.0,(d,r,n)=>{let l=0,b=0;for(let i=0;i<n;i++){const t=i/r,p=(t*4)%1,ex=p<.52,q=ex?p/.52:(p-.52)/.48,e=Math.pow(Math.sin(Math.PI*q),1.3)*(ex?1:.5),x=Math.random()*2-1,k=ex?.26:.40;l+=(x-l)*k;b+=(l-b)*.05;d[i]=(l-b)*e*(1+.15*Math.sin(t*3.1))}});g?.a.gain.setTargetAtTime(v*.050,this.c.currentTime,.25)}
+  // malam di serambi: desis mantel lampu, hujan atas zink, dan cengkerik
+  malam(v,h){if(!this.c||!v&&!this.gl_?.desis)return;const c=this.c.currentTime,d=this.gelung('desis',2,(d,r,n)=>{let a=0,b=0;for(let i=0;i<n;i++){const x=Math.random()*2-1;a+=(x-a)*.55;b+=(a-b)*.22;d[i]=(a-b)*(1+.10*Math.sin(i/r*TW*9))}}),z=this.gelung('zink',3,(d,r,n)=>{let a=0,e=0;for(let i=0;i<n;i++){if(Math.random()<.012)e=.5+Math.random()*.8;e*=.9965;const x=Math.random()*2-1;a+=(x-a)*.34;d[i]=a*(.42+e)}}),k=this.gelung('cengkerik',2.4,(d,r,n)=>{for(let i=0;i<n;i++){const t=i/r,q=(t*1.25)%1,p=q<.42?Math.pow(Math.max(0,Math.sin(q*TW*17)),2)*Math.sin(Math.PI*q/.42):0;d[i]=p*Math.sin(t*TW*4400)+.35*Math.pow(Math.max(0,Math.sin(((t*2.5)%1)*TW*11)),3)*Math.sin(t*TW*5600)*(((t*1.25)%1)>.5?1:0)}});d?.a.gain.setTargetAtTime(v*.030,c,.5);z?.a.gain.setTargetAtTime(v*h*.16,c,.6);k?.a.gain.setTargetAtTime(v*(1-h*.8)*.030,c,.6);this.am.gain.setTargetAtTime(v?.25:1,c,.5)}
   usap(g){this.burst(.13,2100,.5,g*.030,0,'bandpass',.35)}
   hidu(){for(let i=0;i<4;i++)setTimeout(()=>this.burst(.06,2700,.8,.05,0,'bandpass',.3),i*115)}
   gigit(){this.burst(.05,900,1.4,.14,0,'bandpass',.05)}
