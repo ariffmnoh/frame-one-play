@@ -53,7 +53,8 @@ vec3 mist(vec3 c,vec3 wp,vec3 cam){vec3 r=wp-cam;float d=length(r);vec3 v=r/max(
  float wisp=.55+.9*n3(vec3(wp.x*.09+uT*.06,wp.y*.22-uT*.02,wp.z*.09));
  float a=1.-exp(-(uFog.x*hI*wisp+uFog.z)*max(d-9.,0.));
  float m=max(dot(v,uSun),0.);vec3 f=uFogC+uSunC*(.055*pow(m,3.)+.17*pow(m,12.));return mix(c,f,a);}`;
-// uPa, uPb, uPr: ruang antara kamera dan ikan yang dipamerkan. Tumbuhan di dalamnya tak dilukis
+// uPa, uPb, uPr: ruang antara kamera dan benda yang dipamerkan. Tumbuhan di dalamnya memudar, tepinya berbintik supaya tiada garis bulat.
+// uPr positif (ikan): batang dan kayu pun memudar. uPr negatif (Koko): daun sahaja, kayu dan pokok kekal utuh
 export function patch(m,o={}){ // kabus + topeng skor + goyang angin + daun tembus cahaya
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uT;'+(o.ground?'attribute vec4 aZ;varying vec4 vZ;':'')).replace('#include <project_vertex>',`
@@ -74,7 +75,7 @@ export function patch(m,o={}){ // kabus + topeng skor + goyang angin + daun temb
     if(o.ground)f=f.replace('#include <color_fragment>','#include <color_fragment>\nfloat mu=smoothstep(.75,.1,vWP.y+.35*n3(vWP*1.3));float mo=smoothstep(.55,.75,n3(vWP*.55));diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*n3(vWP*.3)),vec3(.05,.085,.02),mo*.55);float gr=n3(vWP*9.)*.5+n3(vWP*31.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.105,.125,.040),vec3(.125,.098,.055),smoothstep(.45,.75,n3(vWP*.8+4.)))*(.55+.75*gr),vZ.w*(.70+.25*n3(vWP*1.7)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.078,.048)*(.55+.8*gr),vZ.x*(.55+.35*n3(vWP*2.2)));float sa=vZ.y;vec3 sand=mix(vec3(.36,.255,.145),vec3(.165,.112,.062),smoothstep(.45,.08,vWP.y))*(.72+.5*gr);diffuseColor.rgb=mix(diffuseColor.rgb,sand,sa);float md=vZ.z*smoothstep(.2,.7,n3(vWP*.9)+vZ.z*.5);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.175,.105),vec3(.12,.085,.055),smoothstep(.45,.7,n3(vWP*1.6)))*(.6+.6*gr),md);mu*=1.-sa*.9;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.042,.028),mu*.85);')
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(1.-.88*max(max(sa,md),max(vZ.x*.55,vZ.w*.75)));'))
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95-.35*uWet,.32,mu);roughnessFactor=mix(roughnessFactor,mix(.8,.24,smoothstep(.5,.72,n3(vWP*1.6))),md);roughnessFactor=mix(roughnessFactor,.28,sa*smoothstep(.3,.05,vWP.y));');
-    if(o.leaf||o.moss)f=f.replace('#include <common>','#include <common>\nuniform vec3 uPa,uPb;uniform float uPr;').replace('void main() {','void main() {if(uPr>0.){vec3 pa=uPb-uPa,pw=vWP-uPa;float pt=dot(pw,pa)/dot(pa,pa);if(pt<.90&&length(pw-pa*pt)<.12+uPr*pt)discard;}');
+    if(o.leaf||o.moss)f=f.replace('#include <common>','#include <common>\nuniform vec3 uPa,uPb;uniform float uPr;').replace('void main() {','void main() {if('+(o.leaf?'uPr!=0.':'uPr>0.')+'){vec3 pa=uPb-uPa,pw=vWP-uPa;float pt=dot(pw,pa)/dot(pa,pa),pe=.04+.24*max(pt,0.),pd=.12+abs(uPr)*pt-length(pw-pa*pt);if(pt<'+(o.leaf?'(uPr>0.?.995:.90)':'.90')+'&&pd>0.&&pd/pe>fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;}');
     f=f.replace('#include <tonemapping_fragment>',`if(uClip>.5&&vWP.y<-.03)discard;gl_FragColor.rgb=mist(gl_FragColor.rgb,vWP,cameraPosition);
       if(uMask>.5)gl_FragColor=vec4(${o.bird||'vec3(0.)'},1.);`);
     s.fragmentShader=f};

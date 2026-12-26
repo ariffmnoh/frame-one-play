@@ -2,13 +2,12 @@
 import {$L} from './bahasa.js';
 import * as T from 'three';
 import {merge,clamp,lerp,sm,rng} from './world.js';
-import {Akuarium,air,NZ,pasirTx} from './akuarium.js';
+import {NZ} from './akuarium.js';import {Kolam,kulitBatu} from './kolamair.js';export {Kolam};
 import {Adik,Otak} from './adik.js';
 import {tongIkan,Jaring,cangkul,CL,JR,tinSusu,TT} from './alat.js';
 export {Adik,Otak};
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 import {DP,RX,RZ,GALI,BATU,ISI,KM,PENUH,G0,rr,kasar,tanah} from './kolam.js';export {DP,RX,RZ,GALI,BATU,ISI,KM,rr,tanah};
-const kulitBatu=()=>{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=1+.13*Math.sin(v.x*3.1+1)*Math.sin(v.y*2.7+2)+.09*Math.sin(v.z*4.3+v.x*2)+.04*Math.sin(v.y*9+v.z*7),q=Math.pow(Math.abs(v.x)**2.6+Math.abs(v.y)**2.6+Math.abs(v.z)**2.6,-1/2.6);v.multiplyScalar(n*lerp(1,q,.5));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 // warna tanah merah, rumput dan batu dikira dalam shader daripada kedudukan dunia
 const alam=(m,U,jenis)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wA;varying vec3 oA;uniform float uTm;'+(jenis==='rumput'?'':'')).replace('#include <begin_vertex>',`#include <begin_vertex>
     {vec4 a4=vec4(transformed,1.);
@@ -22,18 +21,6 @@ const alam=(m,U,jenis)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.ver
     rumput:'diffuseColor.rgb*=.45+.75*smoothstep(0.,.8,oA.y);',daun:'{float x=abs(vMapUv_.x-.5)*2.;}',kayu:`{float a=nz(vec3(oA.x*40.,oA.y*3.,oA.z*40.)),b=nz(vec3(oA.x*90.,oA.y*7.,oA.z*90.));diffuseColor.rgb*=.55+.55*a+.35*b;}`}[jenis];
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wA;varying vec3 oA;uniform float uL,uTm;'+NZ).replace('void main() {',jenis==='tanah'?'void main() {if(wA.y<uL)discard;':'void main() {').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     ${jenis==='tanah'||jenis==='batu'?`{float h0=(fb(wA*${jenis==='tanah'?'6.':'14.'})*${jenis==='tanah'?'.020':'.030'}+nz(wA*47.)*.0022)*${jenis==='tanah'?'1.':'.45'};vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(h0)*r1+dFdy(h0)*r2));}`:''}${jenis==='tanah'||jenis==='batu'?'':w}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(jenis==='tanah'?w:'')).replace('#include <lights_physical_fragment>',(jenis==='batu'?w:'')+'\n#include <lights_physical_fragment>');if(jenis==='rumput'||jenis==='daun')s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','{float bl=saturate(dot(-normal,normalize((viewMatrix*vec4(.45,.75,.48,0.)).xyz)));outgoingLight+=diffuseColor.rgb*vec3(1.3,1.5,.5)*bl*.9;}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'halaman_'+jenis;return m};
-// ---- kolam: ikan, makanan dan fizik renang sama seperti akuarium, tapi lantainya tanah yang digali
-export class Kolam extends Akuarium{
-  constructor(S,geo,lo){Kolam.geo=geo;super(S,KM,[6.4,(DP+PENUH)/.935,4.3],V(0,-DP,0),{lo});this.U.uK.value.set(.36,.30,.62);this.U.uW.value=.9;this.U.uWr.value.set(.052,.060,.020)}
-  susun(){this.sel=.06;this.k=2.4;this.batu=[[-1.35,-.75,.24,.15,.19,.4],[-1.02,-.98,.15,.10,.12,1.2],[1.55,-.70,.20,.13,.17,.9]].map(([x,z,a,b,c,yw])=>({t:'e',c:V(x,this.dasar(x,z)+b*.35,z),r:V(a,b,c),yw}));this.kayu=[];this.hal=[...this.batu];for(const o of this.batu){o.co=Math.cos(o.yw);o.si=Math.sin(o.yw)}}
-  dasar(x,z){return DP+tanah(x,z,1)}
-  rupa({std,add,U}){const[a,b]=pasirTx(),m=air(std({map:a,bumpMap:b,bumpScale:2,roughness:.92,color:0x9a8468,vertexColors:true}),U,'pasir'),o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o(s,r);s.fragmentShader=s.fragmentShader.replace('void main() {','void main() {if(wA.y>uS)discard;')};m.customProgramCacheKey=()=>'dasarkolam';this.lantai=new T.Mesh(Kolam.geo.dasar,m);this.S.add(this.lantai);
-    const g=kulitBatu(),bt=air(std({color:0xffffff,roughness:.7,vertexColors:true}),U,'batu');g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(.85),3));for(const q of this.batu){const e=new T.Mesh(g,bt);e.position.copy(q.c);e.scale.copy(q.r);e.rotation.y=q.yw;this.G.add(e)}
-    this.ak={x:-1.9,z:-.6};this.zr=[];this.zg={attributes:{position:{array:[]}}};this.butir(add,std,U)}
-  gelembung(p,n,r=.0016){super.gelembung(p,n,r*2.2)}
-  beri(x=null,n){const a=this.pel.length;super.beri(x,Math.min(36,10+3*this.ikanL.length));for(const b of this.pel.slice(a)){b.r*=2.6;b.p.x+=(Math.random()-.5)*.55;b.p.z=clamp(b.p.z+.35+(Math.random()-.5)*.45,-1.3,1.3);b.p.y+=.35}}
-  buang(){this.S.remove(this.lantai);super.buang()}
-}
 export class Halaman{
   constructor(env,tex,lo){this.lo=lo;const S=this.S=new T.Scene();S.environment=env;S.background=new T.Color(.30,.38,.30);S.fog=new T.Fog(new T.Color(.42,.50,.36),9,30);this.C=new T.PerspectiveCamera(40,2,.05,60);this.t=0;this.pos=V(0,2.3,5.7);this.look=V(0,0,-.7);this.d=-1;this.nb=0;this.air_=-99;this.pan=[0,0];this.zm=1;this.ikutI=null;this.mod='kolam';this.kl=[];this.rg=0;const R=this.R=rng(12);
     const U=this.U={uL:{value:-99},uTm:{value:0},uRp:{value:Array.from({length:12},()=>new T.Vector4(0,0,-99,0))},uSk:{value:null},uAda:{value:0}},std=o=>{const m=new T.MeshStandardMaterial(o);m.envMapIntensity=.42;return m};this.std=std;const add=(g,m,p,sh=3)=>{const o=new T.Mesh(g,m);if(p)o.position.set(...p);o.castShadow=!!(sh&1);o.receiveShadow=!!(sh&2);S.add(o);return o};this.add=add;

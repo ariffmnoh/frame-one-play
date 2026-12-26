@@ -87,15 +87,19 @@ export class Anjing extends Kawan{
   *undur(){const a=this.a;a.lihat=null;const s=R()<.5?-1:1,p=a.pos.clone().add(V(s*1.15,0,-.75));this.batas?.(p);yield*this.ke(p,1.0);yield*this.hadap(a.h+s*.3);a.lihat=null;yield*this.gaya('duduk',.6,3.5);this.suka=0;this.sk=null;this.jalankan(this.belai())}
   // titik pintasan: kedudukan bola paling awal yang sempat dicapai
   pintas(b){const a=this.a;for(const[t,p,v]of b.ramal(4)){const h=p.y-this.lantai(p.x,p.z);if(h>.52)continue;const d=Math.max(0,Math.hypot(p.x-a.pos.x,p.z-a.pos.z)-.38),e=Math.abs(sud(Math.atan2(p.x-a.pos.x,p.z-a.pos.z)-a.h)),vm=5.6,v0=a.v,ta=(vm-v0)/5,da=v0*ta+2.5*ta*ta,tr=e/4.4*.8+(d<da?(-v0+Math.sqrt(v0*v0+10*d))/5:ta+(d-da)/vm);if(tr<=t||v<.35)return p}return b.p.clone()}
-  *main(){const a=this.a,b=this.bola;this.mod='main';this.anak=.7;const P0=this.tmpM();a.lihat=null;yield*this.ke(P0,2.3);yield*this.hadap(()=>this.kam());let i=0;while(1){
-      // tunggu balingan: mata pada bola, ajak main
-      a.lihat=this.kam();this.ekK=.8;this.mengah=clamp(this.letih*.8);let w=0;while(!this.dibaling){if(this.letih>1){this.mengah=1;yield*this.gaya('baring',.8,9);this.letih=.35;yield*this.bangun();continue}if(!b.dipegang)a.lihat=b.diTangan?this.kam().clone().add(V(0,-.35,0)):b.p.clone();if(w<=0){w=1.6+R()*1.6;a.gaya(i++%2?'bongkok':'diri',.35)}w-=yield;this.brek(this.dt)}
+  // satu kejaran: dari saat bola dilepaskan sampai bola di mulut. Pulang 1 kalau bola hilang
+  *kejar(){const a=this.a,b=this.bola;
       this.dibaling=0;this.ekK=.35;a.gaya('diri',.22);{let t=.15;while(t>0){t-=yield;a.lihat=b.p.clone()}}
       let tg=null,tt=0,lm=0,hl=0;this.hilang=0;while(!b.dipegang){const dt=yield;lm+=dt;if(this.hilang||lm>16){this.hilang=0;hl=1;break}a.lihat=b.p.clone();if((tt-=dt)<0){tt=.10;tg=this.pintas(b)}const m=this.mulut(),h=b.p.y-this.lantai(b.p.x,b.p.z),dx=b.p.x-a.pos.x,dz=b.p.z-a.pos.z,d=Math.hypot(dx,dz);
         if(m.distanceTo(b.p)<.13&&h>.10){this.gigit=.5;b.dipegang=1;this.snd?.gigit?.();break}
         this.gigit=d<.9&&h>.12?.42:0;
         if(d<.95&&h<.12&&b.v.length()<Math.max(1.1,a.v*.8)){yield*this.kutip(b);break}
         this.kemudi(dt,tg,5.6,.30,b.v.length()>1.5?1:0);if(lm>9){b.v.set(0,0,0)}}
+      return hl}
+  *main(){const a=this.a,b=this.bola;this.mod='main';this.anak=.7;const P0=this.tmpM();a.lihat=null;yield*this.ke(P0,2.3);yield*this.hadap(()=>this.kam());let i=0;while(1){
+      // tunggu balingan: mata pada bola, ajak main
+      a.lihat=this.kam();this.ekK=.8;this.mengah=clamp(this.letih*.8);let w=0;while(!this.dibaling){if(this.letih>1){this.mengah=1;yield*this.gaya('baring',.8,9);this.letih=.35;yield*this.bangun();continue}if(!b.dipegang)a.lihat=b.diTangan?this.kam().clone().add(V(0,-.35,0)):b.p.clone();if(w<=0){w=1.6+R()*1.6;a.gaya(i++%2?'bongkok':'diri',.35)}w-=yield;this.brek(this.dt)}
+      const hl=yield*this.kejar();
       if(hl){this.gigit=0;a.lihat=null;yield*this.ke(this.tmpM(),2.6,{henti:.05});yield*this.hadap(()=>this.kam());continue}
       this.letih+=.17;this.ekK=.55;a.lihat=null;yield*this.ke(this.tmpM(),3.0,{henti:.02});yield*this.hadap(()=>this.kam());
       // lepas bola di depan kaki pemain
