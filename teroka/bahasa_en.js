@@ -1592,6 +1592,8 @@ export default {
 "Terus tahan sampai jarum masuk hijau...": "Keep holding until the needle is in the green...",
 "Tukar nama": "Change name",
 "Simpan nama": "Save name",
+"Tak dapat sambung. Rekod kau dihantar sendiri bila ada internet.": "Can't connect. Your records will be sent by themselves once you are online.",
+"Tekan Masuk carta kalau nak orang lain nampak rekod kau.": "Press Join the chart if you want others to see your records.",
 "Ulang latihan": "Repeat training",
 "{tanam} mengatasi {cungkil}, {cungkil} mengatasi {kepit}, {kepit} mengatasi {tanam}.": "{tanam} beats {cungkil}, {cungkil} beats {kepit}, {kepit} beats {tanam}.",
 "¤ dapat ¤ ¤. Ikan kau berapa kilo?": "¤ caught a ¤, ¤. How heavy is your best fish?"
