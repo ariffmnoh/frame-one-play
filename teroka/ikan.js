@@ -3,7 +3,7 @@ import {$L} from './bahasa.js';
 import * as T from 'three';
 import {patch,merge,clamp,lerp,sm,rng} from './world.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
-const curve=(k,x)=>x<.045?cv0(k,.045)*Math.max(.12,Math.pow(Math.max(x,0)/.045,.55)):cv0(k,x);
+export const curve=(k,x)=>x<.045?cv0(k,.045)*Math.max(.12,Math.pow(Math.max(x,0)/.045,.55)):cv0(k,x);
 const cv0=(k,x)=>{for(let i=1;i<k.length;i++)if(x<=k[i][0]){const a=k[i-1],b=k[i],t=clamp((x-a[0])/(b[0]-a[0])),u=t*t*(3-2*t);return lerp(a[1],b[1],u)}return k[k.length-1][1]};
 // w: julat berat kg, a: berat = a*panjang^3, pw: kuasa setiap berat, v: laju pecut m/s, st: stamina, jump: suka melompat, deep: suka dasar, reba: suka lari ke kayu
 // habitat: tepi, jeram, lubuk, reba, buah. umpan: berapa sesuai
@@ -44,7 +44,7 @@ export const suka=u=>Object.keys(IKAN).filter(k=>IKAN[k].bait[u]>=.6).sort((a,b)
 export const berat=(s,r)=>{const[a,b]=IKAN[s].w;return a*Math.pow(b/a,Math.pow(r,IKAN[s].k))}; // kebanyakan kecil, yang besar jarang
 export const panjang=(s,kg)=>Math.cbrt(kg/IKAN[s].a);
 // ---- bentuk: t = 0 muncung .. 1 pangkal ekor. at/bw = atas/bawah garis tengah, lb = separuh lebar (pecahan panjang badan)
-const BT={
+export const BT={
  puyu:{at:[[0,.02],[.05,.07],[.18,.125],[.42,.150],[.7,.125],[1,.075]],bw:[[0,.02],[.05,.06],[.2,.115],[.45,.135],[.7,.115],[1,.072]],lb:[[0,.02],[.06,.055],[.22,.082],[.45,.080],[.75,.052],[1,.022]],eye:[.115,.040,.019],mo:.085},
  tengadak:{at:[[0,.008],[.05,.055],[.18,.128],[.38,.198],[.58,.160],[.82,.074],[1,.052]],bw:[[0,.010],[.05,.045],[.18,.108],[.40,.160],[.62,.128],[.82,.062],[1,.048]],lb:[[0,.008],[.06,.034],[.2,.056],[.42,.062],[.7,.038],[1,.011]],eye:[.110,.034,.0175],mo:.05},
  sebarau:{at:[[0,.006],[.05,.045],[.16,.092],[.34,.138],[.55,.118],[.8,.062],[1,.044]],bw:[[0,.008],[.05,.042],[.16,.085],[.36,.112],[.58,.094],[.8,.052],[1,.042]],lb:[[0,.008],[.06,.036],[.2,.062],[.4,.068],[.7,.042],[1,.012]],eye:[.105,.040,.0165],mo:.105},
@@ -75,6 +75,7 @@ function kulit(k){const W=1024,H=512,c=document.createElement('canvas'),bc=docum
   if(k==='sebarau'){x.filter='blur(7px)';x.fillStyle='rgba(16,16,10,.9)';x.beginPath();x.moveTo(W*.435,-8);x.lineTo(W*.505,-8);x.quadraticCurveTo(W*.512,H*.3,W*.485,H*.66);x.lineTo(W*.45,H*.66);x.quadraticCurveTo(W*.428,H*.3,W*.435,-8);x.fill();x.fillStyle='rgba(24,22,12,.55)';x.beginPath();x.ellipse(W*.95,H*.42,16,52,0,0,TAU);x.fill();x.filter='none'}
   if(k==='puyu'){x.filter='blur(5px)';x.fillStyle='rgba(10,12,6,.75)';x.beginPath();x.arc(W*.95,H*.48,22,0,TAU);x.fill();x.beginPath();x.arc(W*.235,H*.46,13,0,TAU);x.fill();x.filter='none'}
   if(k==='toman'){x.filter='blur(5px)';for(const[y0,h,a]of[[.36,40,.88],[.66,26,.72]]){x.fillStyle=`rgba(9,14,18,${a})`;x.beginPath();x.moveTo(W*.1,H*y0);for(let i=0;i<=40;i++){const u=i/40;x.lineTo(W*(.1+.9*u),H*y0-h*(.75+.6*Math.sin(u*31+y0*9)*Math.sin(u*13)))}for(let i=40;i>=0;i--){const u=i/40;x.lineTo(W*(.1+.9*u),H*y0+h*(.75+.6*Math.sin(u*27+2)*Math.sin(u*11+1)))}x.fill()}x.filter='blur(3px)';for(let i=0;i<70;i++){x.fillStyle=`rgba(212,214,196,${rr(.2,.55)})`;x.beginPath();x.ellipse(rr(W*.2,W),H*rr(.48,.6),rr(4,15),rr(3,8),0,0,TAU);x.fill()}x.filter='none'}
+  if(k==='toman'){for(let i=14;i>=0;i--)for(let j=0;j<=17;j++){const cx=W*(.036+i*.0128)+(j%2?6.5:0)+rr(-1.6,1.6),cy=H*(.012+j*.036)+rr(-2,2),q=.55+.45*Math.min(1,i/6),rx=11.5*q,ry=13.5*q;const sh=x.createRadialGradient(cx-rx*.35,cy,rx*.1,cx,cy,rx*1.15);sh.addColorStop(0,'rgba(190,214,214,.10)');sh.addColorStop(.7,'rgba(190,214,214,0)');sh.addColorStop(1,'rgba(4,10,14,.42)');x.fillStyle=sh;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.fill();const s2=b.createRadialGradient(cx-rx*.2,cy,0,cx,cy,rx*1.1);s2.addColorStop(0,'#a6a6a6');s2.addColorStop(.82,'#8e8e8e');s2.addColorStop(1,'#565656');b.fillStyle=s2;b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,TAU);b.fill()}for(let i=0;i<900;i++){x.fillStyle=`rgba(${R()<.6?'8,14,18':'176,190,184'},${rr(.06,.22)})`;x.beginPath();x.arc(rr(0,W*.21),rr(0,H),rr(.8,2.6),0,TAU);x.fill()}}
   if(k==='tapah'){x.filter='blur(16px)';for(let i=0;i<46;i++){x.fillStyle=R()<.55?'rgba(18,18,10,.32)':'rgba(150,138,92,.22)';x.beginPath();x.ellipse(rr(0,W),rr(0,H*.75),rr(14,60),rr(10,34),0,0,TAU);x.fill()}x.filter='none'}
   if(k==='haruan'){x.filter='blur(6px)';for(let i=0;i<13;i++){const a=W*(.24+i*.06),y=H*.40;x.strokeStyle=`rgba(16,14,9,${rr(.5,.8)})`;x.lineWidth=rr(10,18);x.lineCap='round';x.beginPath();x.moveTo(a+26,y-H*.10);x.lineTo(a,y+H*.06);x.lineTo(a+rr(30,46),y+H*rr(.24,.34));x.stroke()}x.filter='none'}
   if(k==='ketutu'){x.filter='blur(9px)';for(let i=0;i<34;i++){x.fillStyle=R()<.55?`rgba(24,15,7,${rr(.35,.7)})`:`rgba(206,178,124,${rr(.18,.42)})`;x.beginPath();const a=rr(0,W),y=rr(0,H*.86);for(let q=0;q<=9;q++){const u=q/9*TAU,d=rr(20,58);x.lineTo(a+Math.cos(u)*d*1.2,y+Math.sin(u)*d*.72)}x.fill()}for(const a of[.40,.63,.86]){x.fillStyle='rgba(18,11,5,.62)';x.beginPath();x.ellipse(W*a,H*.22,46,H*.26,.18,0,TAU);x.fill()}x.filter='none'}

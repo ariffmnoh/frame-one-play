@@ -90,7 +90,7 @@ const sky=buildSky(scene);sky.uniforms.uTop.value.setRGB(...wx.top);sky.uniforms
 {const es=new T.Scene();const m=buildSky(es);m.uniforms.uTop.value.setRGB(...wx.top);m.uniforms.uHor.value.setRGB(...wx.hor);es.children[0].onBeforeRender=()=>{};const d=new T.Mesh(new T.CylinderGeometry(60,60,34,24,1,true),new T.MeshBasicMaterial({color:new T.Color(.05,.07,.03),side:T.BackSide}));d.position.y=-6;es.add(d);const f=new T.Mesh(new T.CircleGeometry(60,24),new T.MeshBasicMaterial({color:new T.Color(.03,.03,.015)}));f.rotation.x=-Math.PI/2;f.position.y=-8;es.add(f);const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.02,.1,300).texture}
 // ---- dunia
 const W=buildWorld(scene,tex,q);for(const m of[W.bark])m.envMapIntensity=.3;const snd=new Sound();
-let evt=()=>{};const splash=new Splash(scene),bird=new Bird(scene,tex,W.perches,(e,i)=>evt(bird,e,i),seed),kf=new Bird(scene,tex,W.kf,(e,i)=>evt(kf,e,i),seed+3,KF);
+let evt=()=>{};const splash=new Splash(scene,q.lo),bird=new Bird(scene,tex,W.perches,(e,i)=>evt(bird,e,i),seed),kf=new Bird(scene,tex,W.kf,(e,i)=>evt(kf,e,i),seed+3,KF);
 const built=W.finish([...bird.allPaths(),...kf.allPaths()]);scene.traverse(o=>{if(o.material?.isMeshStandardMaterial&&o.material.map===tex.tanah)o.material.envMapIntensity=.35});
 const RL=new RumahLuar(scene,tex,q.lo,{trunks:W.trunks,lod:built.lod,gmat:W.gmat,lubang:W.lubang,tanahY});
 for(const b of[bird,kf]){const n=b.perches.length;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j&&b.path(i,j).pts.slice(4,-4).some(p=>W.trunks.some(t=>!t.log&&Math.hypot(t.x-p.x,t.z-p.z)-t.r<(b===kf?.3:.75))))b.block.add(i*32+j)}

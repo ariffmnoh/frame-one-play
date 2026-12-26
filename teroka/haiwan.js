@@ -106,6 +106,11 @@ export class Haiwan{
       else{const z=pasang(.176,.170,.142,.04,-.08);leher(-.02,-.02,.12);depan({x:.052,z:.352,a:1.42});belakang({x:.094,z:z+.126,a:1.52,luar:.20,yw:.20});P.tp=[-1.00,-.55,-.70,-.52,-.46,-.40];P.ty=[.15,.12,.12,.1,.1,.1]}}
     else if(n==='bongkok'){ // ajak main: dada rendah, punggung tinggi
       pasang(K?.150:.176,.170,ph*1.0,-.22,-.10);leher(-.38,-.24,-.05);depan({x:.075,z:.345,a:1.36});belakang({x:.066,z:bs('jariBL')+.02});P.tp=K?[.9,.3,.1,0,0,-.2]:[.10,.05,0,0,0,0]}
+    else if(n==='suka'){ // gembira: pinggul bergoyang lebar, dada melawan arah, kaki depan melonjak bergilir, mulut terbuka. Anjing sahaja
+      const F=2.6,w=Math.sin(t*TAU*F),w2=Math.sin(t*TAU*F-.8),u=sm(0,.25,tt);pasang(sh*.985,sz+.004,ph*.985,.03,-.05);
+      P.hr.y=.21*w*u;P.hr.z=.075*w*u;P.sp.y=-.13*w2*u;P.ch.y=-.17*w*u;P.ch.z=-.05*w*u;P.hp.x+=.030*k*w*u;P.hp.y+=.012*k*Math.abs(w)*u;leher(-.12,-.10,.02);P.n1.y=.13*w*u;P.hd.z=.13*Math.sin(t*TAU*F*.5)*u;
+      ['L','R'].forEach((s,i)=>{const q=(t*F+i*.5)%1,h=Math.max(0,Math.sin(q*TAU))*u,j=J['jariD'+s];kaki['D'+s]={p:V(j.x*1.10,j.y+.070*k*h,j.z+(.022+.045*h)*k),a:lerp(.2,-.55,h),t:.55*h,yw:0,luar:.04,bebas:1,darat:1};const hb=Math.max(0,i?-w:w)*u,jb=J['jariB'+s];kaki['B'+s]={p:V(jb.x*1.18+.006*k*w*u,jb.y+.016*k*hb,jb.z+.012*k),a:.17+.25*hb,t:.2*hb,yw:0,luar:.10,bebas:1,darat:1}});
+      P.rh=.10*u;P.tl=.62*u;P.tp=[.16,.06,0,0,0,0]}
     else if(n==='gali'){ // menggali: dada rendah, muka dekat lubang, kaki depan bergilir menarik tanah ke belakang (kira-kira 2.4 kais sekaki sesaat, anggaran)
       const F=2.4,gu=this.gu=[(t*F)%1,(t*F+.5)%1],b=Math.sin(t*F*TAU*2);pasang(.262+.007*b,.205,ph*1.0,.04,.08);leher(.74+.04*b,.50,.12);belakang({x:.090,z:bs('jariBL')+.02});P.hr.z=.035*Math.sin(t*F*TAU);P.hp.z-=.006*b*k;
       ['L','R'].forEach((s,i)=>{const u=gu[i],q=u<.55?u/.55:(u-.55)/.45,w=q*q*(3-2*q),kr=u<.55;kaki['D'+s]={p:V(SIS[s]*(.046+(kr?0:.014*Math.sin(q*Math.PI)))*k,(kr?-.004-.020*Math.sin(q*Math.PI):.012+.060*Math.sin(q*Math.PI))*k,(kr?lerp(.395,.130,w):lerp(.130,.395,w))*k),a:kr?lerp(.55,-.80,w):lerp(-.80,.55,w),t:kr?.30:.30+.6*Math.sin(q*Math.PI),yw:0,luar:.05,bebas:1}});P.tp=[.25,.05,0,0,0,0]}
@@ -175,7 +180,7 @@ export class Haiwan{
   langkah(dt,P,jl,m,hf,amp,T_){const J=this.J,k=this.k,K=this.j==='K',ds=this.ds,ang=this.u_.ang;let nS=0;for(const n of KK)if(this.kk[n].lr)nS++;
     KK.forEach((n,i)=>{const F=this.kk[n],dep=n[0]==='D',tg=P.kaki[n],r=J['jari'+n],kt=w=>this.dasar(w.x,w.z)+r.y;if(!F.w){F.w=this.dunia(tg.p);F.w.y=kt(F.w);F.a=tg.a;F.t=tg.t;F.yw=tg.yw}
       const ix=['BL','DL','BR','DR'].indexOf(n);
-      if(tg.bebas||this.terbang){const w=this.dunia(tg.p);w.y=this.pos.y+(this.terbang?(this.lt||0):this.cy||0)+tg.p.y;F.w.lerp(w,this.terbang?1:1-Math.exp(-dt*24));F.a=lerp(F.a,tg.a,1-Math.exp(-dt*16));F.t=lerp(F.t,tg.t,1-Math.exp(-dt*16));F.yw=lerp(F.yw,tg.yw,1-Math.exp(-dt*14));F.st=0;F.lr=null;F.bb=1;return}
+      if(tg.bebas||this.terbang){const w=this.dunia(tg.p);w.y=tg.darat&&!this.terbang?this.dasar(w.x,w.z)+tg.p.y:this.pos.y+(this.terbang?(this.lt||0):this.cy||0)+tg.p.y;F.w.lerp(w,this.terbang?1:1-Math.exp(-dt*24));F.a=lerp(F.a,tg.a,1-Math.exp(-dt*16));F.t=lerp(F.t,tg.t,1-Math.exp(-dt*16));F.yw=lerp(F.yw,tg.yw,1-Math.exp(-dt*14));F.st=0;F.lr=null;F.bb=1;return}
       if(jl){F.lr=null;const u=((this.ph-this.phO[ix])%1+1)%1,x0=(tg.p.x*.55+r.x*.45)*(this.rg===2?.72:this.rg===1?.80:.86),nz=r.z+(dep?.004:.012)*k+(this.rg===2?(dep?.04:.03)*k:0);
         if(u<ds){const s=u/ds;if(!F.st){F.st=1;F.w.y=kt(F.w);this.kena?.(n,F.w,this.v)}const a0=dep?.46:.55,a1=dep?-.62:-.42;F.a=lerp(F.a,lerp(dep?.2:.17,lerp(a0,a1,s),amp),1-Math.exp(-dt*30));F.t=lerp(F.t,0,1-Math.exp(-dt*30));F.yw=lerp(F.yw,0,1-Math.exp(-dt*10));
           // kaki tertinggal terlalu jauh: angkat awal
