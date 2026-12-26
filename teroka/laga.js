@@ -38,8 +38,8 @@ export class Dahan{
       let pt=0,tk=0,gr=0,k=1,jl=s.jl,lp=0,ln=0,nk=0,gc=0;const fz=q?clamp(1-q.tt/q.P):0;
       if(gl){jl+=q.bn*.5+fz*.5;k=.5;if(q.ps>0){pt=.11*Math.sin(t*27)*clamp(q.ps*2);k=.9}else if(q.tk>0){pt=-.07-.06*q.g-.05*(q.hs==='tepat');gr=.8;nk=q.tk/.30}else{pt=-.055;tk=-.006*s.L/.06;k=.28}
         if(q.ks==='tanam'){pt=-.10;tk=-.030*s.L;ln=1;k=.08;if(Math.random()<dt*7)this.serpih(X-d*s.L*.3,1,Math.random()<.5?1:-1)}if(kp){gc=.05*Math.sin(t*9);pt-=.03}}
-      else if(pa){const u=ang.th-.5;pt=lerp(-.18,.30+.30*clamp(this.k[1-i].L/s.L-.8),this.na)+.30*u;gr=1;k=.15;if(!ang.dl&&!ang.siap&&Math.random()<dt*9)this.serpih(X-d*s.L*.25,1,-d)}
-      else if(ta){const u=ang.th-ang.c;lp=ang.siap?3:ang.st;pt=.10+.95*this.na+.03*Math.sin(t*17);gc=.55*u+.06*Math.sin(t*8);k=.5;jl=t*1.6;const P=this.sokong(this.k[ang.i]),nk_=P.y-.002-s.L*.16*sm(.66,1,this.na);pt=Math.min(pt,Math.asin(clamp(nk_/(s.L*.60),0,.98)));s.P=P}
+      else if(pa){const u=(ang.th-.45)*.45;pt=lerp(-.18,.30+.30*clamp(this.k[1-i].L/s.L-.8),this.na)+.30*u;gr=ang.hd?1:.4;k=.15;if(ang.hd&&!ang.siap&&Math.random()<dt*6)this.serpih(X-d*s.L*.25,1,-d)}
+      else if(ta){const u=(ang.th-ang.c)*.7;lp=ang.siap?3:ang.st;pt=.10+.95*this.na+.03*Math.sin(t*17);gc=.55*u+.06*Math.sin(t*8);k=.5;jl=t*1.6;const P=this.sokong(this.k[ang.i]),nk_=P.y-.002-s.L*.16*sm(.66,1,this.na);pt=Math.min(pt,Math.asin(clamp(nk_/(s.L*.60),0,.98)));s.P=P}
       s.pt=ke(s.pt,pt,ang?13:17);s.tk=ke(s.tk||0,tk,ang?12:16);s.gc=ke(s.gc||0,gc,12);s.pose(dt,'rehat');if(q?.bo>0)s.el.forEach((h,n)=>{h.rotation.z+=(n?-1:1)*(.07+.035*Math.sin(t*95))});
       const gt=gl||ang?(gr*.0008+(1-(q?.g??1))*.0010)*Math.sin(t*(70+i*9)):0;this.kaki(s,jl,gl||ang||ms<1?(ms<1?1:k):.15,lp,ln);
       // rangka: +y kepala ke arah lawan, +z belakang badan ke atas
