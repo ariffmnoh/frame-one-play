@@ -1,0 +1,19 @@
+// Skrin surat: tiga sampul di atas meja. Misi hanya diketahui, dan hanya mula dikira, selepas suratnya dibuka.
+import {$L} from './bahasa.js';
+import {ik,teks} from './ikon.js';
+import {PENULIS,SURAT,setem} from './surat.js';
+export class UrusSurat{
+  // S, save, $, el, snd, vib, RM, sheet, misi: [3 misi], UPAH, siapS() (semua siap?), baru() (set baru), segar()
+  constructor(o){Object.assign(this,o);const S=this.S;if(S.srt?.k!==S.key)S.srt={k:S.key,b:{}};for(const id in S.done)S.srt.b[id]=1;this.lk=null}
+  dibuka(id){return!!this.S.srt.b[id]}
+  get tutup(){return this.misi.filter(m=>!this.dibuka(m.id)).length}
+  // id: terus buka surat ini
+  buka(id){this.lk=null;this.sheet('pos');this.lukis();if(id)this.tekan(this.misi.find(m=>m.id===id),1)}
+  tarikh(){const B=$L('Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis').split(' '),d=new Date();return d.getDate()+' '+B[d.getMonth()]}
+  sampul(m){const{el}=this,P=PENULIS[SURAT[m.id][0]],b=el('span','smp '+P.sp),s=el('i','stm'),c=el('i','cop'),t=el('span','almt');s.innerHTML=setem(P.st);c.append(el('b','',this.tarikh()));t.append(el('b','',this.S.nm||$L('Kawan sungai')),el('span','',$L('Rumah di tepi sungai')));b.append(s,c,t,el('span','drp',P.n));return b}
+  kertas(m,kecil){const{el}=this,[w,isi]=SURAT[m.id],P=PENULIS[w],k=el('div','krt '+P.kt+(kecil?' kcl':'')),sd=this.S.done[m.id],u=el('div','tgs');u.append(el('b','',m.t),el('em','',$L`Upah ${this.RM(this.UPAH[m.l])}`));if(!kecil)k.append(el('p','slm',$L`Untuk ${this.S.nm||$L('kawan sungai')},`),el('p','isi',isi));k.append(u);const t=el('p','ttd');t.append(el('b','',P.n));if(!kecil)t.append(el('span','',P.k));k.append(t);if(sd)k.append(el('span','slsi',$L('Siap')));return k}
+  lukis(){const{$,el}=this,B=$('posb'),L=this.misi,semua=this.siapS();$('posn').textContent=L.filter(m=>this.S.done[m.id]).length+'/3';if(this.lk){const m=this.lk,w=el('div','bcs'),z=el('div','btn2'),i=L.indexOf(m),n=L[(i+1)%3],k=ik(el('button'),'surat',$L('Semua surat'));k.onclick=()=>{this.lk=null;this.lukis()};z.append(k);const a=ik(el('button','ut'),'kanan',$L('Surat seterusnya'));a.onclick=()=>this.tekan(n);z.append(a);w.append(this.kertas(m),z);B.className='baca';B.replaceChildren(w);return}
+    const g=el('div','mja');L.forEach((m,i)=>{const b=el('button','spt s'+i),bk=this.dibuka(m.id);b.append(bk?this.kertas(m,1):this.sampul(m));b.setAttribute('aria-label',bk?m.t:$L`Surat daripada ${PENULIS[SURAT[m.id][0]].n}, belum dibuka`);b.onclick=()=>this.tekan(m);g.append(b)});const p=el('div','posk');if(semua){p.append(el('p','',$L('Satu set siap. Surat baru datang bersama cahaya dan spot yang baru.')));const n=el('button','ut',$L('Ambil surat baru'));n.onclick=()=>this.baru();p.append(n)}else p.append(el('p','',this.tutup?$L('Buka surat untuk tahu apa yang diminta. Upah hanya dikira selepas surat dibuka.'):$L('Surat baru datang esok, atau bila ketiga-tiga siap.')));B.className='meja';B.replaceChildren(g,p)}
+  // sampul diterbalikkan, lidahnya dibuka, kemudian kertas ditarik keluar
+  async tekan(m,terus){if(!m||this.sb)return;const{$,el}=this;if(this.dibuka(m.id)){this.lk=m;this.lukis();$('pos').scrollTop=0;this.snd.burst(.05,2400,1.2,.06,0);return}this.sb=1;const P=PENULIS[SURAT[m.id][0]],w=el('div','amp'),k=el('div','ampk'),d=this.sampul(m),r=el('span','blk '+P.sp),l=el('i','ldh'),h=el('i','dpn'),q=this.kertas(m);q.classList.add('klr');r.append(l,q,h);k.append(d,r);w.append(k);$('posb').className='meja buka';$('posb').append(w);const sn=this.snd,T=(f,t)=>setTimeout(f,t),cp=matchMedia('(prefers-reduced-motion:reduce)').matches?.01:1;sn.burst(.10,1500,.8,.10,0);T(()=>{sn.burst(.16,2600,.7,.10,0);this.vib(14)},620*cp);T(()=>sn.burst(.26,1900,.6,.09,0),1000*cp);await new Promise(r=>T(r,1900*cp));this.S.srt.b[m.id]=1;this.save();this.sb=0;this.segar();if($('pos').hidden)return;this.lk=m;this.lukis();$('pos').scrollTop=0}
+}

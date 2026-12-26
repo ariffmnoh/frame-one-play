@@ -126,7 +126,7 @@ export class Akuarium{
   buang(){for(const f of this.ikanL)this.buangIkan(f);for(const o of this.dkL||[])this.G.remove(o.m);this.S.remove(this.G);this.G.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()})}
   buangIkan(f){this.S.remove(f.m.g);f.m.ms.forEach(m=>{m.geometry.dispose();m.material.dispose()})}
   // ---- ikan: q = rekod simpanan {id,k,kg,kn,mk}
-  isi(l){for(const f of this.ikanL)if(!l.some(q=>q.id===f.id))this.buangIkan(f);const lama=this.ikanL;this.ikanL=[];for(const q of l){const a=lama.find(f=>f.id===q.id);if(a){a.q=q;this.ikanL.push(a)}}for(const q of l)if(!this.ikanL.some(f=>f.id===q.id))this.ikanL.push(this.lahir(q))}
+  isi(l){for(const f of this.ikanL)if(!l.some(q=>q.id===f.id))this.buangIkan(f);const lama=this.ikanL;this.ikanL=[];for(const q of l){const a=lama.find(f=>f.id===q.id);if(a&&Math.abs(panjang(q.k,q.kg)/a.L-1)>.03){this.buangIkan(a);continue}if(a){a.q=q;this.ikanL.push(a)}}for(const q of l)if(!this.ikanL.some(f=>f.id===q.id))this.ikanL.push(this.lahir(q))}
   lahir(q){const m=new Ikan(this.S,q.k),L=panjang(q.k,q.kg),B=badan(q.k),A=TB_[q.k]||TB_.sebarau;m.g.visible=true;m.g.scale.setScalar(L);for(const x of m.ms){x.castShadow=false;x.renderOrder=0;air(x.material,this.U,'ikan');x.material.needsUpdate=true}
     // ukuran sebenar daripada mesh. Sirip dada dan misai dilipat rapat ke badan bila berenang
     const X=i=>{const a=m.ms[i].userData.p0;let x=0,u=0,d=0;for(let q=0;q<a.length;q+=3){x=Math.max(x,Math.abs(a[q]));u=Math.max(u,a[q+1]);d=Math.max(d,-a[q+1])}return[x,u,d]},b0=X(0),s0=X(1);{const a=m.ms[1].userData.p0,c=b0[0]*.95;for(let q=0;q<a.length;q+=3){const x=Math.abs(a[q]);if(x>c)a[q]=Math.sign(a[q])*(c+(x-c)*.38)}}const s1=X(1);
@@ -195,7 +195,7 @@ export class Akuarium{
     if(f.mode==='makan'&&!f.mk){f.mode='jelajah';f.tm=0}
     const mk=f.mode==='makan',nf=f.mode==='nafas',dm=f.mode==='diam',dh=Math.hypot(f.tg.x-mx,f.tg.z-mz),dn=Math.hypot(dh,f.tg.y-my);
     if(mk&&f.mk.kail){f.mk.dn=dn}
-    else if(mk){const b=f.mk,R=.009+L*.034+(b.jn==='katak'?.022:b.jn?.011:0);if(dn<R*2.1){const u=1-Math.exp(-9*dt);b.p.x+=(mx-b.p.x)*u;b.p.y+=(my-b.p.y)*u;b.p.z+=(mz-b.p.z)*u}if(dn<R){b.hb=1;f.mk=null;f.sk=.22;f.rt=0;const q=f.q,n=5+L*16;q.kn=clamp((1-this.lapar(f))+({cacing:3,belalang:3,katak:9}[b.jn]||1)/n);if(b.jn)this.gelembung(V(mx,my,mz),b.jn==='katak'?9:4,.0014);q.mk=Date.now();this.cbMakan?.(f,b.jn);if(b.st===1)this.gelembung(V(mx,hw-.012,mz),2,.0012)}}
+    else if(mk){const b=f.mk,R=.009+L*.034+(b.jn==='katak'?.022:b.jn?.011:0);if(dn<R*2.1){const u=1-Math.exp(-9*dt);b.p.x+=(mx-b.p.x)*u;b.p.y+=(my-b.p.y)*u;b.p.z+=(mz-b.p.z)*u}if(dn<R){b.hb=1;f.mk=null;f.sk=.22;f.rt=0;const q=f.q,n=5+L*16;this.cbSuap?.(q);q.kn=clamp((1-this.lapar(f))+({cacing:3,belalang:3,katak:9}[b.jn]||1)/n);if(b.jn)this.gelembung(V(mx,my,mz),b.jn==='katak'?9:4,.0014);q.mk=Date.now();this.cbMakan?.(f,b.jn);if(b.st===1)this.gelembung(V(mx,hw-.012,mz),2,.0012)}}
     else if(nf){if(my>hw-.012-L*.02||f.tm<0){if(f.tm>0&&!senyap){this.gelembung(V(mx,hw-.014,mz),5,.0019);this.cbNafas?.(f)}f.nf=A.udara*(.7+Math.random()*.7);f.mode='jelajah';f.tm=0;this.baru(f)}}
     else if(f.tm<0||f.mode==='jelajah'&&dn<.03+L*.16)this.baru(f);
     // ---- rancang laluan: hanya laluan yang seluruh badan boleh lalu, dan yang berakhir dengan ruang untuk berpusing
