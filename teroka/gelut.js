@@ -9,13 +9,13 @@ export const JENIS={badak:{t:1.0,c:1.06,a:.99,ks:'tanam'},sepit:{t:.99,c:1.0,a:1
 export const PATAH={tanam:'cungkil',cungkil:'kepit',kepit:'tanam'};
 // otot berkadar luas keratan (panjang kuasa dua), tapi berat berkadar kuasa tiga: jadi besar kuat, cuma kelebihan dia mengecil
 export const skala=mm=>Math.pow(clamp(mm,30,115)/62,.10);
-export const kuasa=b=>{const j=JENIS[b.k],s=b.rata?1:skala(b.mm),x=1+.01*Math.min(10,b.lt||0);return{t:j.t*s*b.t*x,c:j.c*Math.pow(s,.8)*b.c*x,a:j.a*s*b.a*x}};
+export const kuasa=b=>{const j=JENIS[b.k],s=b.rata?1:skala(b.mm),x=1+.01*Math.min(10,b.lt||0),m=k=>1+.01*Math.min(8,b[k]||0);return{t:j.t*s*b.t*x*m('mt'),c:j.c*Math.pow(s,.8)*b.c*x*m('mc'),a:j.a*s*b.a*x*m('ma')}};
 export const nilai=b=>{const q=kuasa(b);return Math.round((q.t+q.c+q.a)/3*100)};
 export const TEPAT=.072,NGAM=.145,RENTAK=4,LETIH=.36; // tetingkap masa (saat), tepat berturut untuk semangat, paras cengkaman yang boleh diangkat
 const TL=52;                                          // had masa satu pusingan
 export class Gelut{
   constructor(A,B,seed=1){this.b=[A,B];this.q=[kuasa(A),kuasa(B)];this.R=rng(seed);this.mt=[0,0];this.rek=[0,1].map(()=>({n:0,bt:0,tp:0,tt:0,ng:0,l:0,ks:0}));this.semula()}
-  semula(){this.x=0;this.v=0;this.t=0;this.fasa='jumpa';this.tm=0;this.A=null;this.s=[0,1].map(i=>({g:1,a:'cengkam',ps:0,tt:1+i*.13,P:1,bn:0,guna:0,km:0,rh:0,sm:0,bo:0,ks:'',kt:0,tk:0,hs:'',ht:9,pt:0}))}
+  semula(){this.x=0;this.v=0;this.t=0;this.fasa='jumpa';this.tm=0;this.A=null;this.s=[0,1].map(i=>({g:1,a:'cengkam',ps:0,tt:1+i*.13,P:1,bn:0,guna:0,km:0,rh:0,sm:this.sg?.[i]||0,bo:0,ks:'',kt:0,tk:0,hs:'',ht:9,pt:0}))}
   // boleh diangkat sekarang?
   boleh(i){const s=this.s[i],o=this.s[1-i];return this.fasa==='gelut'&&s.ps<=0&&s.g>.14&&o.ks!=='tanam'&&(o.g<LETIH||o.ps>0)}
   siapKuasa(i){const s=this.s[i];return this.fasa==='gelut'&&s.sm>=1&&s.ps<=0&&!s.ks}

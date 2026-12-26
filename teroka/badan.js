@@ -2,6 +2,7 @@
 // Kaki dikira dengan IK dua tulang: tapak yang berpijak bergerak ke belakang tepat ikut laju badan, jadi kasut tak meluncur atas tanah.
 import * as T from 'three';
 import D from './badan_data.js';
+import {langkahP} from './langkah.js';
 import {Lengan,bahanKain,WARNA_BAJU,sikuDari,genggam} from './tangan.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
 const buka=(s,A)=>new A(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer),J=D.J,MATA=1.6249;
@@ -19,7 +20,7 @@ export class Badan{
     this.R={};for(const s of[1,-1]){const f=q=>V(q[0]*s,q[1],q[2]),p=f(J.p),l=f(J.l),k=f(J.k),F=V(0,0,-1);this.R[s]={p,l,k,L1:p.distanceTo(l),L2:l.distanceTo(k),a:rk(p,l.clone().sub(p),F).invert(),b:rk(l,k.clone().sub(l),F).invert(),c:M4().makeTranslation(-k.x,-k.y,-k.z)}}
     this.G.traverse(o=>o.layers.set(1));this.siap=1}
   // on: boleh dilukis; tangan: lengan sendiri yang ditunjuk, 1 kiri + 2 kanan (tangan yang memegang alat dilukis oleh alat itu)
-  tik(dt,pl,cam,on,tangan){const u=-pl.pitch;if(dt>0){const k=1-Math.exp(-10*dt);if(this.lp){const x=(pl.pos.x-this.lp.x)/dt,z=(pl.pos.z-this.lp.z)/dt;if(Math.hypot(x,z)<9)this.v.lerp(V(x,0,z),k)}this.lp=pl.pos.clone();const s=this.v.length();this.lj=s;this.lr+=(sm(2.6,4.2,s)-this.lr)*k;this.am+=(sm(.05,.7,s)-this.am)*(1-Math.exp(-(s>.2?9:6)*dt));this.st=lerp(lerp(.7,1.45,sm(.3,2.2,s)),2.3,this.lr);this.ph=(this.ph+s*dt/this.st)%1}
+  tik(dt,pl,cam,on,tangan){const u=-pl.pitch;if(dt>0){const k=1-Math.exp(-10*dt);if(this.lp){const x=(pl.pos.x-this.lp.x)/dt,z=(pl.pos.z-this.lp.z)/dt;if(Math.hypot(x,z)<9)this.v.lerp(V(x,0,z),k)}this.lp=pl.pos.clone();const s=this.v.length();this.lj=s;this.lr+=(sm(2.6,4.2,s)-this.lr)*k;this.am+=(sm(.05,.7,s)-this.am)*(1-Math.exp(-(s>.2?9:6)*dt));this.st=langkahP(s);this.ph=(pl.bob/(Math.PI*2))%1}
     this.G.visible=on&&u>.46;if(!this.G.visible)return;if(!this.siap)this.bina();
     const yw=pl.yaw,c=Math.cos(yw),s=Math.sin(yw),ln=.05+.07*sm(.5,1.25,u),dh=1.62-pl.h,dp=Math.min(dh,.70),W=this.r.matrix.makeRotationY(yw).setPosition(pl.pos.x+s*(ln-J.m[2]),pl.gy-(1.62-MATA)*0,pl.pos.z+c*(ln-J.m[2]));this.r.matrixWorldNeedsUpdate=true;
     const vx=this.v.x*c-this.v.z*s,vz=this.v.x*s+this.v.z*c,l=Math.hypot(vx,vz)||1,dx=vx/l,dz=vz/l,B=this.B,dy=MATA-1.62;
